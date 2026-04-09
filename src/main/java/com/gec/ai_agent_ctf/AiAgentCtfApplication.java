@@ -4,12 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.core.env.ConfigurableEnvironment;
+
 @SpringBootApplication
 public class AiAgentCtfApplication {
-	//使用SLF4j框架创建日志记录器  获取一个与AiAgentCtfApplication类相关联的日志记录器实例
 	private static final Logger LOG = LoggerFactory.getLogger(AiAgentCtfApplication.class);
 
 	public static void main(String[] args) {
