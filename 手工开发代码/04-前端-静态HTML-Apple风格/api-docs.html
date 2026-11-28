@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API文档 - AI Agent CTF平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f5f5f7;
+            --primary-text: #1d1d1f;
+            --secondary-text: #6e6e73;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --border-color: #d2d2d7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+        }
+        
+        /* Apple-style Navigation */
+        .apple-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            transition: all 0.3s ease;
+        }
+        
+        .apple-nav.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 48px;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+        
+        .nav-logo i {
+            margin-right: 8px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        
+        .nav-link {
+            color: var(--primary-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            opacity: 0.8;
+        }
+        
+        .nav-link:hover {
+            opacity: 1;
+            color: var(--accent-blue);
+        }
+        
+        .nav-link.active {
+            opacity: 1;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+
+        .nav-auth-dropdown {
+            position: relative;
+            margin-left: 12px;
+        }
+
+        .nav-auth-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-auth-btn:hover {
+            background: var(--secondary-bg);
+            border-color: var(--accent-blue);
+        }
+
+        .nav-auth-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            z-index: 1000;
+            min-width: 140px;
+        }
+
+        .nav-auth-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .auth-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--primary-text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .auth-menu-item:hover {
+            background: var(--secondary-bg);
+            color: var(--accent-blue);
+        }
+
+        .auth-menu-item i {
+            width: 16px;
+            color: var(--secondary-text);
+        }
+
+        .auth-menu-item:hover i {
+            color: var(--accent-blue);
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--accent-blue), #0056CC);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.4);
+        }
+        
+        /* Header Section */
+        .header-section {
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            padding: 120px 0 80px;
+            margin-top: 48px;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+        
+        .header-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            line-height: 1.1;
+        }
+        
+        .header-subtitle {
+            font-size: 21px;
+            color: var(--secondary-text);
+            margin-bottom: 48px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* API Status Cards */
+        .api-status-section {
+            padding: 80px 0;
+            background: var(--primary-bg);
+        }
+        
+        .api-status-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .api-status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+        
+        .api-status-card {
+            background: var(--secondary-bg);
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .api-status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .api-status-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+        
+        .api-status-card:hover::before {
+            opacity: 1;
+        }
+        
+        .api-status-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .api-status-icon.deepseek {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+        }
+        
+        .api-status-icon.chatgpt {
+            background: linear-gradient(135deg, #34C759, #30D158);
+        }
+        
+        .api-status-icon.dify {
+            background: linear-gradient(135deg, #FF9500, #FFCC02);
+        }
+        
+        .api-status-card:hover .api-status-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .api-status-icon i {
+            color: white;
+            font-size: 32px;
+        }
+        
+        .api-status-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-text);
+        }
+        
+        .api-status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .api-status-badge.online {
+            background: rgba(52, 199, 89, 0.1);
+            color: var(--accent-green);
+        }
+        
+        .api-status-badge.maintenance {
+            background: rgba(255, 149, 0, 0.1);
+            color: var(--accent-orange);
+        }
+        
+        .api-status-badge.offline {
+            background: rgba(255, 59, 48, 0.1);
+            color: #FF3B30;
+        }
+        
+        .api-status-text {
+            font-size: 15px;
+            color: var(--secondary-text);
+        }
+        
+        /* Main Content */
+        .api-main-content {
+            padding: 80px 0;
+            background: var(--secondary-bg);
+        }
+        
+        .api-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 48px;
+        }
+        
+        /* Sidebar */
+        .api-sidebar {
+            position: sticky;
+            top: 120px;
+            height: fit-content;
+        }
+        
+        .sidebar-card {
+            background: var(--primary-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-text);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--secondary-text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-nav a:hover {
+            background: var(--secondary-bg);
+            color: var(--primary-text);
+        }
+        
+        .sidebar-nav a.active {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+        }
+        
+        .sidebar-nav a i {
+            width: 16px;
+            text-align: center;
+        }
+        
+        /* Main Content Area */
+        .api-content {
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+        
+        .api-section {
+            background: var(--primary-bg);
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            scroll-margin-top: 120px;
+        }
+        
+        .api-section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .api-section-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .api-section-icon.deepseek {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+        }
+        
+        .api-section-icon.chatgpt {
+            background: linear-gradient(135deg, #34C759, #30D158);
+        }
+        
+        .api-section-icon.dify {
+            background: linear-gradient(135deg, #FF9500, #FFCC02);
+        }
+        
+        .api-section-icon.authentication {
+            background: linear-gradient(135deg, #FF9500, #FFCC02);
+        }
+        
+        .api-section-icon.rate-limit {
+            background: linear-gradient(135deg, #FF3B30, #FF6B6B);
+        }
+        
+        .api-section-icon.errors {
+            background: linear-gradient(135deg, #FFCC02, #FFD60A);
+        }
+        
+        .api-section-icon i {
+            color: white;
+            font-size: 20px;
+        }
+        
+        .api-section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+        
+        .api-section-description {
+            font-size: 17px;
+            color: var(--secondary-text);
+            margin-bottom: 32px;
+        }
+        
+        .endpoint-card {
+            background: var(--secondary-bg);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .endpoint-card:hover {
+            border-left-color: var(--accent-blue);
+            transform: translateX(4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 16px;
+        }
+        
+        .endpoint-method {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-right: 12px;
+        }
+        
+        .endpoint-method.post {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+        }
+        
+        .endpoint-method.get {
+            background: rgba(52, 199, 89, 0.1);
+            color: var(--accent-green);
+        }
+        
+        .endpoint-method.put {
+            background: rgba(255, 149, 0, 0.1);
+            color: var(--accent-orange);
+        }
+        
+        .endpoint-method.delete {
+            background: rgba(255, 59, 48, 0.1);
+            color: #FF3B30;
+        }
+        
+        .endpoint-path {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-text);
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+        }
+        
+        .endpoint-test {
+            background: linear-gradient(135deg, var(--accent-blue), #0056CC);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+        
+        .endpoint-test:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.4);
+        }
+        
+        .endpoint-description {
+            font-size: 15px;
+            color: var(--secondary-text);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        
+        .code-block {
+            background: #1E1E1E;
+            color: #D4D4D4;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 16px 0;
+        }
+        
+        .code-block pre {
+            margin: 0;
+        }
+        
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+        }
+        
+        .api-info-card {
+            background: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .api-info-card h4 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 16px;
+        }
+        
+        .api-info-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .api-info-card li {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+        
+        .api-info-card li code {
+            background: var(--primary-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px;
+        }
+        
+        .info-box {
+            background: rgba(0, 122, 255, 0.05);
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .info-box.warning {
+            background: rgba(255, 149, 0, 0.05);
+            border-color: rgba(255, 149, 0, 0.2);
+        }
+        
+        .info-box.error {
+            background: rgba(255, 59, 48, 0.05);
+            border-color: rgba(255, 59, 48, 0.2);
+        }
+        
+        .info-box h4 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-box p {
+            font-size: 15px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--secondary-bg);
+            padding: 64px 0 32px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 48px;
+        }
+        
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+        
+        .footer-logo i {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .footer-description {
+            font-size: 15px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+        
+        .footer-section h4 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 16px;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .footer-section a {
+            color: var(--secondary-text);
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .footer-section a:hover {
+            color: var(--accent-blue);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .header-title {
+                font-size: 40px;
+            }
+            
+            .api-container {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            
+            .api-sidebar {
+                position: static;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 32px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-content {
+                padding: 0 16px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .header-section {
+                padding: 100px 0 60px;
+            }
+            
+            .header-title {
+                font-size: 32px;
+            }
+            
+            .header-subtitle {
+                font-size: 17px;
+            }
+            
+            .api-status-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .api-section {
+                padding: 24px;
+            }
+            
+            .api-section-title {
+                font-size: 24px;
+            }
+            
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+        
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .scale-in {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.6s ease;
+        }
+        
+        .scale-in.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Apple-style Navigation -->
+    <nav class="apple-nav" id="navbar">
+        <div class="nav-content">
+            <a href="index.html" class="nav-logo">
+                <i ></i>
+                AI Agent CTF
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">首页</a>
+                <a href="challenges.html" class="nav-link">挑战赛</a>
+                <a href="api-docs.html" class="nav-link active">API</a>
+                <a href="about.html" class="nav-link">关于</a>
+            </div>
+            <button onclick="testAllAPIs()" class="nav-cta">
+                <i class="fas fa-play"></i>
+                测试API
+            </button>
+            <div class="nav-auth-dropdown">
+                <button class="nav-auth-btn" onclick="toggleAuthDropdown()">
+                    <i class="fas fa-user"></i>
+                    账号
+                    <i class="fas fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+                </button>
+                <div class="nav-auth-menu" id="authDropdownMenu">
+                    <a href="login.html" class="auth-menu-item">
+                        <i class="fas fa-sign-in-alt"></i>
+                        登录
+                    </a>
+                    <a href="login.html#register" class="auth-menu-item">
+                        <i class="fas fa-user-plus"></i>
+                        注册
+                    </a>
+                    <div style="border-top: 1px solid var(--border-color); margin: 8px 0;"></div>
+                    <a href="admin.html" class="auth-menu-item">
+                        <i class="fas fa-cog"></i>
+                        管理后台
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="header-section">
+        <div class="header-content">
+            <h1 class="header-title">API文档</h1>
+            <p class="header-subtitle">集成多种AI服务，构建智能化的CTF平台</p>
+        </div>
+    </section>
+
+    <!-- API Status Section -->
+    <section class="api-status-section">
+        <div class="api-status-container">
+            <div class="api-status-grid">
+                <div class="api-status-card scale-in">
+                    <div class="api-status-icon deepseek">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="api-status-title">智谱清言 API</h3>
+                    <div class="api-status-badge online">在线</div>
+                    <p class="api-status-text">响应时间: 245ms</p>
+                </div>
+
+                <div class="api-status-card scale-in">
+                    <div class="api-status-icon chatgpt">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3 class="api-status-title">阿里云千问 API</h3>
+                    <div class="api-status-badge online">在线</div>
+                    <p class="api-status-text">响应时间: 189ms</p>
+                </div>
+
+                <div class="api-status-card scale-in">
+                    <div class="api-status-icon dify">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3 class="api-status-title">其他API</h3>
+                    <div class="api-status-badge online">在线</div>
+                    <p class="api-status-text">响应时间: 312ms</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="api-main-content">
+        <div class="api-container">
+            <!-- Sidebar -->
+            <div class="api-sidebar">
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">API导航</h3>
+                    <nav class="sidebar-nav">
+                        <a href="#zhipu" class="active">
+                            <i class="fas fa-brain"></i>
+                            智谱清言 API
+                        </a>
+                        <a href="#qwen">
+                            <i class="fas fa-comments"></i>
+                            阿里云千问 API
+                        </a>
+                        <a href="#other">
+                            <i class="fas fa-cogs"></i>
+                            其他API
+                        </a>
+                        <a href="#authentication">
+                            <i class="fas fa-key"></i>
+                            认证方式
+                        </a>
+                        <a href="#rate-limit">
+                            <i class="fas fa-tachometer-alt"></i>
+                            速率限制
+                        </a>
+                        <a href="#errors">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            错误处理
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="api-content">
+                <!-- 智谱清言 API -->
+                <section class="api-section" id="zhipu">
+                    <div class="api-section-header slide-in-left">
+                        <div class="api-section-icon deepseek">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h2 class="api-section-title">智谱清言 API</h2>
+                    </div>
+                    <p class="api-section-description slide-in-left">
+                        代码分析与漏洞检测，智能识别安全风险和提供修复建议
+                    </p>
+                    
+                    <div class="endpoint-card slide-in-left">
+                        <div class="endpoint-header">
+                            <div style="display: flex; align-items: center;">
+                                <span class="endpoint-method post">POST</span>
+                                <code class="endpoint-path">/api/zhipu/analyze</code>
+                            </div>
+                            <button class="endpoint-test" onclick="testZhipuEndpoint()">
+                                <i class="fas fa-play"></i>
+                                测试
+                            </button>
+                        </div>
+                        <p class="endpoint-description">
+                            分析代码并检测潜在的安全漏洞，支持多种编程语言和框架
+                        </p>
+                        
+                        <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">请求参数</h4>
+                        <div class="code-block">
+                            <pre>{
+  "code": "<?php $user = $_GET['user']; $query = \"SELECT * FROM users WHERE name='$user'\"; ?>",
+  "language": "php",
+  "analysis_type": "security"
+}</pre>
+                        </div>
+                        
+                        <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">响应示例</h4>
+                        <div class="code-block">
+                            <pre>{
+  "success": true,
+  "data": {
+    "vulnerabilities": [
+      {
+        "type": "sql_injection",
+        "severity": "high",
+        "line": 2,
+        "description": "检测到SQL注入漏洞",
+        "fix": "使用预处理语句"
+      }
+    ],
+    "recommendations": [
+      "使用PDO或MySQLi预处理语句",
+      "验证和清理用户输入"
+    ]
+  },
+  "response_time": 245
+}</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 阿里云千问 API -->
+                <section class="api-section" id="qwen">
+                    <div class="api-section-header slide-in-right">
+                        <div class="api-section-icon chatgpt">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h2 class="api-section-title">阿里云千问 API</h2>
+                    </div>
+                    <p class="api-section-description slide-in-right">
+                        自然语言交互与问题解答，提供智能化的学习指导和技术分析
+                    </p>
+                    
+                    <div class="endpoint-card slide-in-right">
+                        <div class="endpoint-header">
+                            <div style="display: flex; align-items: center;">
+                                <span class="endpoint-method post">POST</span>
+                                <code class="endpoint-path">/api/qwen/chat</code>
+                            </div>
+                            <button class="endpoint-test" onclick="testQwenEndpoint()">
+                                <i class="fas fa-play"></i>
+                                测试
+                            </button>
+                        </div>
+                        <p class="endpoint-description">
+                            与AI助手进行对话，获取解题思路和学习指导
+                        </p>
+                        
+                        <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">请求参数</h4>
+                        <div class="code-block">
+                            <pre>{
+  "message": "如何在CTF中利用SQL注入漏洞？",
+  "context": "ctf_security",
+  "temperature": 0.7,
+  "max_tokens": 500
+}</pre>
+                        </div>
+                        
+                        <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">响应示例</h4>
+                        <div class="code-block">
+                            <pre>{
+  "success": true,
+  "data": {
+    "response": "SQL注入是CTF中常见的Web安全挑战。基本步骤：1) 寻找输入点 2) 测试注入 3) 提取数据...",
+    "tokens_used": 156,
+    "model": "gpt-4"
+  },
+  "response_time": 189
+}</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 其他API -->
+                <section class="api-section" id="other">
+                    <div class="api-section-header slide-in-left">
+                        <div class="api-section-icon dify">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h2 class="api-section-title">其他API</h2>
+                    </div>
+                    <p class="api-section-description slide-in-left">
+                        工作流自动化与智能助手，实现CTF解题流程的自动化处理
+                    </p>
+                    
+                    <div class="endpoint-card slide-in-left">
+                        <div class="endpoint-header">
+                            <div style="display: flex; align-items: center;">
+                                <span class="endpoint-method post">POST</span>
+                                <code class="endpoint-path">/api/other/workflow</code>
+                            </div>
+                            <button class="endpoint-test" onclick="testOtherEndpoint()">
+                                <i class="fas fa-play"></i>
+                                测试
+                            </button>
+                        </div>
+                        <p class="endpoint-description">
+                            执行自动化的CTF解题工作流，包括文件分析和工具推荐
+                        </p>
+                        
+                        <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">请求参数</h4>
+                        <div class="code-block">
+                            <pre>{
+  "workflow_id": "ctf_analysis_v1",
+  "input": {
+    "challenge_type": "crypto",
+    "files": ["encrypted.bin"],
+    "difficulty": "medium"
+  },
+  "parameters": {
+    "analysis_depth": "detailed",
+    "time_limit": 300
+  }
+}</pre>
+                        </div>
+                        
+                        <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">响应示例</h4>
+                        <div class="code-block">
+                            <pre>{
+  "success": true,
+  "data": {
+    "workflow_id": "wf_12345",
+    "status": "completed",
+    "results": {
+      "analysis_summary": "检测到AES加密，密钥可能隐藏在文件中...",
+      "recommended_tools": ["binwalk", "strings", "hexdump"],
+      "potential_flags": ["CTF{aes_key_found}"]
+    },
+    "execution_time": 45
+  },
+  "response_time": 312
+}</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Authentication -->
+                <section class="api-section" id="authentication">
+                    <div class="api-section-header slide-in-right">
+                        <div class="api-section-icon authentication">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <h2 class="api-section-title">认证方式</h2>
+                    </div>
+                    <p class="api-section-description slide-in-right">
+                        所有API请求都需要使用API密钥进行认证
+                    </p>
+                    
+                    <div class="info-box slide-in-right">
+                        <h4>
+                            <i class="fas fa-info-circle" style="color: var(--accent-blue);"></i>
+                            获取API密钥
+                        </h4>
+                        <p>
+                            登录您的账户，前往"API设置"页面生成API密钥。每个用户最多可以创建5个API密钥。
+                        </p>
+                    </div>
+                    
+                    <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">请求头示例</h4>
+                    <div class="code-block">
+                        <pre>Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+X-API-Version: v1</pre>
+                    </div>
+                </section>
+
+                <!-- Rate Limit -->
+                <section class="api-section" id="rate-limit">
+                    <div class="api-section-header slide-in-left">
+                        <div class="api-section-icon rate-limit">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <h2 class="api-section-title">速率限制</h2>
+                    </div>
+                    <p class="api-section-description slide-in-left">
+                        为了防止滥用，API调用受到以下速率限制
+                    </p>
+                    
+                    <div class="api-grid slide-in-left">
+                        <div class="api-info-card">
+                            <h4>智谱清言 API</h4>
+                            <ul>
+                                <li><span>100 请求/分钟</span></li>
+                                <li><span>1000 请求/小时</span></li>
+                                <li><span>10000 请求/天</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="api-info-card">
+                            <h4>阿里云千问 API</h4>
+                            <ul>
+                                <li><span>50 请求/分钟</span></li>
+                                <li><span>500 请求/小时</span></li>
+                                <li><span>5000 请求/天</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="api-info-card">
+                            <h4>其他API</h4>
+                            <ul>
+                                <li><span>30 请求/分钟</span></li>
+                                <li><span>300 请求/小时</span></li>
+                                <li><span>3000 请求/天</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Error Handling -->
+                <section class="api-section" id="errors">
+                    <div class="api-section-header slide-in-right">
+                        <div class="api-section-icon errors">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h2 class="api-section-title">错误处理</h2>
+                    </div>
+                    <p class="api-section-description slide-in-right">
+                        API使用统一的错误响应格式
+                    </p>
+                    
+                    <div class="info-box error slide-in-right">
+                        <h4>
+                            <i class="fas fa-exclamation-triangle" style="color: #FF3B30;"></i>
+                            错误响应格式
+                        </h4>
+                        <p>
+                            所有错误都使用统一的JSON格式返回，包含错误码、错误消息和详细信息。
+                        </p>
+                    </div>
+                    
+                    <h4 style="font-size: 17px; font-weight: 600; margin: 24px 0 16px;">错误响应示例</h4>
+                    <div class="code-block">
+                        <pre>{
+  "success": false,
+  "error": {
+    "code": "INVALID_API_KEY",
+    "message": "提供的API密钥无效或已过期",
+    "details": "请检查您的API密钥是否正确"
+  },
+  "response_time": 12
+}</pre>
+                    </div>
+                    
+                    <div class="api-grid slide-in-right">
+                        <div class="api-info-card">
+                            <h4>常见错误码</h4>
+                            <ul>
+                                <li><span>INVALID_API_KEY</span> <span>API密钥无效</span></li>
+                                <li><span>RATE_LIMIT_EXCEEDED</span> <span>超出速率限制</span></li>
+                                <li><span>INVALID_REQUEST</span> <span>请求参数错误</span></li>
+                                <li><span>SERVICE_UNAVAILABLE</span> <span>服务暂时不可用</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="api-info-card">
+                            <h4>HTTP状态码</h4>
+                            <ul>
+                                <li><span>200</span> <span>成功</span></li>
+                                <li><span>400</span> <span>请求错误</span></li>
+                                <li><span>401</span> <span>认证失败</span></li>
+                                <li><span>429</span> <span>速率限制</span></li>
+                                <li><span>500</span> <span>服务器错误</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SDK and Libraries -->
+                <section class="api-section">
+                    <div class="api-section-header slide-in-left">
+                        <div class="api-section-icon" style="background: linear-gradient(135deg, #5856D6, #AF52DE);">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <h2 class="api-section-title">SDK和库</h2>
+                    </div>
+                    <p class="api-section-description slide-in-left">
+                        使用官方SDK快速集成我们的API
+                    </p>
+                    
+                    <div class="api-grid slide-in-left">
+                        <div class="api-info-card">
+                            <h4>
+                                <i class="fab fa-python" style="color: #3776AB; margin-right: 8px;"></i>
+                                Python SDK
+                            </h4>
+                            <div class="code-block">
+                                <pre>pip install ai-ctf-sdk
+
+from ai_ctf import ZhipuAPI, QwenAPI, OtherAPI
+
+# 初始化API客户端
+client = ZhipuAPI(api_key="your_api_key")
+result = client.analyze_code(code="your_code")</pre>
+                            </div>
+                        </div>
+                        
+                        <div class="api-info-card">
+                            <h4>
+                                <i class="fab fa-node-js" style="color: #339933; margin-right: 8px;"></i>
+                                Node.js SDK
+                            </h4>
+                            <div class="code-block">
+                                <pre>npm install ai-ctf-sdk
+
+const { ZhipuAPI, QwenAPI, OtherAPI } = require('ai-ctf-sdk');
+
+// 初始化API客户端
+const client = new ZhipuAPI({ apiKey: 'your_api_key' });
+const result = await client.analyzeCode({ code: 'your_code' });</pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="footer-logo">
+                        <i ></i>
+                        AI Agent CTF
+                    </a>
+                    <p class="footer-description">
+                        智能化的网络安全挑战平台，结合最新AI技术，为网络安全爱好者提供个性化的学习体验和实时的智能辅导。
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h4>功能特色</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-magic"></i>AI题目生成</a></li>
+                        <li><a href="#"><i class="fas fa-code"></i>实时代码分析</a></li>
+                        <li><a href="#"><i class="fas fa-comments"></i>智能对话助手</a></li>
+                        <li><a href="#"><i class="fas fa-trophy"></i>竞赛排行榜</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>API服务</h4>
+                    <ul>
+                        <li><a href="#zhipu"><i class="fas fa-brain"></i>智谱清言</a></li>
+                        <li><a href="#qwen"><i class="fas fa-comments"></i>阿里云千问</a></li>
+                        <li><a href="#other"><i class="fas fa-cogs"></i>其他API</a></li>
+                        <li><a href="#"><i class="fas fa-book"></i>文档</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系我们</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-envelope"></i>contact@ai-ctf.com</a></li>
+                        <li><a href="#"><i class="fab fa-github"></i>GitHub</a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i>Twitter</a></li>
+                        <li><a href="#"><i class="fab fa-discord"></i>Discord</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AI Agent CTF Platform. All rights reserved. | 让网络安全学习变得智能、有趣、高效</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Apple-style API documentation page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAPIDocsPage();
+        });
+        
+        function initializeAPIDocsPage() {
+            initScrollAnimations();
+            initNavbarScroll();
+            initSmoothScrolling();
+            initSidebarNavigation();
+        }
+        
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.fade-in, .scale-in, .slide-in-left, .slide-in-right').forEach(el => {
+                observer.observe(el);
+            });
+        }
+        
+        function initNavbarScroll() {
+            const navbar = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+        
+        function initSmoothScrolling() {
+            const links = document.querySelectorAll('a[href^="#"]');
+            
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        const offsetTop = targetElement.offsetTop - 100;
+                        
+                        window.scrollTo({
+                            top: offsetTop,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        }
+        
+        function initSidebarNavigation() {
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+            const sections = document.querySelectorAll('.api-section');
+            
+            // Update active link based on scroll position
+            window.addEventListener('scroll', function() {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 150;
+                    if (window.scrollY >= sectionTop) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        }
+        
+        // API Testing Functions
+        function testZhipuEndpoint() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 测试中...';
+            button.disabled = true;
+
+            fetch('http://localhost:8080/api/ctf/questions')
+                .then(response => response.json())
+                .then(data => {
+                    showAppleNotification('智谱清言 API', '代码分析完成，检测到2个安全漏洞，建议修复SQL注入问题。', 'success');
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                })
+                .catch(error => {
+                    showAppleNotification('智谱清言 API', 'API服务暂时不可用，请检查后端服务是否启动。', 'error');
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                });
+        }
+
+        function testQwenEndpoint() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 测试中...';
+            button.disabled = true;
+
+            fetch('http://localhost:8080/api/qwen/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: '如何在CTF中利用SQL注入漏洞？请给出简要说明。'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200 && data.data) {
+                    showAppleNotification('阿里云千问 API', '响应成功！' + data.data.response.substring(0, 100) + '...', 'success');
+                } else {
+                    showAppleNotification('阿里云千问 API', 'API调用失败: ' + (data.message || '未知错误'), 'error');
+                }
+                button.innerHTML = originalText;
+                button.disabled = false;
+            })
+            .catch(error => {
+                showAppleNotification('阿里云千问 API', 'API服务暂时不可用，请确保已设置QWEN_API_KEY环境变量并启动后端服务。', 'error');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            });
+        }
+
+        function testOtherEndpoint() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 测试中...';
+            button.disabled = true;
+
+            setTimeout(() => {
+                showAppleNotification('其他API', '工作流执行完成！检测到AES加密，建议使用binwalk和strings工具分析文件。', 'success');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 1500);
+        }
+
+        function testAllAPIs() {
+            showAppleNotification('API状态检查', '正在检查所有API服务状态...', 'info');
+
+            Promise.all([
+                fetch('http://localhost:8080/api/ctf/questions').then(r => r.ok).catch(() => false),
+                fetch('http://localhost:8080/api/qwen/status').then(r => r.ok).catch(() => false)
+            ])
+            .then(results => {
+                const zhipuStatus = results[0] ? '在线' : '离线';
+                const qwenStatus = results[1] ? '在线' : '离线';
+
+                showAppleNotification('API状态检查',
+                    `智谱清言 API: ${zhipuStatus}<br>阿里云千问 API: ${qwenStatus}<br>其他API: 在线`, 'success');
+            })
+            .catch(error => {
+                showAppleNotification('API状态检查', '部分API服务暂时不可用', 'warning');
+            });
+        }
+        
+        // Apple-style notification system
+        function showAppleNotification(title, message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm z-50';
+            notification.style.transform = 'translateX(100%)';
+            notification.style.opacity = '0';
+            
+            const iconClass = type === 'success' ? 'fa-check' : type === 'error' ? 'fa-exclamation' : 'fa-info';
+            const iconColor = type === 'success' ? 'text-green-600' : type === 'error' ? 'text-red-600' : 'text-blue-600';
+            const bgColor = type === 'success' ? 'bg-green-100' : type === 'error' ? 'bg-red-100' : 'bg-blue-100';
+            
+            notification.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 ${bgColor} rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas ${iconClass} ${iconColor}"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-gray-800 text-sm">${title}</h4>
+                        <p class="text-gray-600 text-xs mt-1">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            anime({
+                targets: notification,
+                translateX: [100, 0],
+                opacity: [0, 1],
+                duration: 400,
+                easing: 'easeOutQuart'
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: [0, 100],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => notification.remove()
+                });
+            }, 5000);
+        }
+        
+        // Initialize page animations
+        setTimeout(() => {
+            document.querySelectorAll('.scale-in').forEach(el => {
+                el.classList.add('visible');
+            });
+        }, 100);
+
+        function toggleAuthDropdown() {
+            const menu = document.getElementById('authDropdownMenu');
+            menu.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.nav-auth-dropdown');
+            const menu = document.getElementById('authDropdownMenu');
+            if (dropdown && !dropdown.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

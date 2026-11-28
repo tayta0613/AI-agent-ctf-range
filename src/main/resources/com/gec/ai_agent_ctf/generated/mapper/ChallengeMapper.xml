@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gec.ai_agent_ctf.generated.mapper.ChallengeMapper">
+  <resultMap id="BaseResultMap" type="com.gec.ai_agent_ctf.generated.entity.Challenge">
+    <id column="ID" jdbcType="BIGINT" property="id" />
+    <result column="NAME" jdbcType="VARCHAR" property="name" />
+    <result column="QUESTION_ID" jdbcType="BIGINT" property="questionId" />
+    <result column="CONTAINER_ID" jdbcType="VARCHAR" property="containerId" />
+    <result column="CONTAINER_PORT" jdbcType="VARCHAR" property="containerPort" />
+    <result column="STATUS" jdbcType="VARCHAR" property="status" />
+    <result column="CREATED_AT" jdbcType="TIMESTAMP" property="createdAt" />
+    <result column="UPDATED_AT" jdbcType="TIMESTAMP" property="updatedAt" />
+  </resultMap>
+  <sql id="Example_Where_Clause">
+    <where>
+      <foreach collection="oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Update_By_Example_Where_Clause">
+    <where>
+      <foreach collection="example.oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Base_Column_List">
+    ID, NAME, QUESTION_ID, CONTAINER_ID, CONTAINER_PORT, STATUS, CREATED_AT, UPDATED_AT
+  </sql>
+  <select id="selectByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.ChallengeExample" resultMap="BaseResultMap">
+    select
+    <if test="distinct">
+      distinct
+    </if>
+    <include refid="Base_Column_List" />
+    from CHALLENGE
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+    <if test="orderByClause != null">
+      order by ${orderByClause}
+    </if>
+  </select>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from CHALLENGE
+    where ID = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from CHALLENGE
+    where ID = #{id,jdbcType=BIGINT}
+  </delete>
+  <delete id="deleteByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.ChallengeExample">
+    delete from CHALLENGE
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </delete>
+  <insert id="insert" parameterType="com.gec.ai_agent_ctf.generated.entity.Challenge">
+    insert into CHALLENGE (ID, NAME, QUESTION_ID, 
+      CONTAINER_ID, CONTAINER_PORT, STATUS, 
+      CREATED_AT, UPDATED_AT)
+    values (#{id,jdbcType=BIGINT}, #{name,jdbcType=VARCHAR}, #{questionId,jdbcType=BIGINT}, 
+      #{containerId,jdbcType=VARCHAR}, #{containerPort,jdbcType=VARCHAR}, #{status,jdbcType=VARCHAR}, 
+      #{createdAt,jdbcType=TIMESTAMP}, #{updatedAt,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" parameterType="com.gec.ai_agent_ctf.generated.entity.Challenge">
+    insert into CHALLENGE
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        ID,
+      </if>
+      <if test="name != null">
+        NAME,
+      </if>
+      <if test="questionId != null">
+        QUESTION_ID,
+      </if>
+      <if test="containerId != null">
+        CONTAINER_ID,
+      </if>
+      <if test="containerPort != null">
+        CONTAINER_PORT,
+      </if>
+      <if test="status != null">
+        STATUS,
+      </if>
+      <if test="createdAt != null">
+        CREATED_AT,
+      </if>
+      <if test="updatedAt != null">
+        UPDATED_AT,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        #{id,jdbcType=BIGINT},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        #{questionId,jdbcType=BIGINT},
+      </if>
+      <if test="containerId != null">
+        #{containerId,jdbcType=VARCHAR},
+      </if>
+      <if test="containerPort != null">
+        #{containerPort,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null">
+        #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedAt != null">
+        #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <select id="countByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.ChallengeExample" resultType="java.lang.Long">
+    select count(*) from CHALLENGE
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </select>
+  <update id="updateByExampleSelective" parameterType="map">
+    update CHALLENGE
+    <set>
+      <if test="row.id != null">
+        ID = #{row.id,jdbcType=BIGINT},
+      </if>
+      <if test="row.name != null">
+        NAME = #{row.name,jdbcType=VARCHAR},
+      </if>
+      <if test="row.questionId != null">
+        QUESTION_ID = #{row.questionId,jdbcType=BIGINT},
+      </if>
+      <if test="row.containerId != null">
+        CONTAINER_ID = #{row.containerId,jdbcType=VARCHAR},
+      </if>
+      <if test="row.containerPort != null">
+        CONTAINER_PORT = #{row.containerPort,jdbcType=VARCHAR},
+      </if>
+      <if test="row.status != null">
+        STATUS = #{row.status,jdbcType=VARCHAR},
+      </if>
+      <if test="row.createdAt != null">
+        CREATED_AT = #{row.createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="row.updatedAt != null">
+        UPDATED_AT = #{row.updatedAt,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByExample" parameterType="map">
+    update CHALLENGE
+    set ID = #{row.id,jdbcType=BIGINT},
+      NAME = #{row.name,jdbcType=VARCHAR},
+      QUESTION_ID = #{row.questionId,jdbcType=BIGINT},
+      CONTAINER_ID = #{row.containerId,jdbcType=VARCHAR},
+      CONTAINER_PORT = #{row.containerPort,jdbcType=VARCHAR},
+      STATUS = #{row.status,jdbcType=VARCHAR},
+      CREATED_AT = #{row.createdAt,jdbcType=TIMESTAMP},
+      UPDATED_AT = #{row.updatedAt,jdbcType=TIMESTAMP}
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByPrimaryKeySelective" parameterType="com.gec.ai_agent_ctf.generated.entity.Challenge">
+    update CHALLENGE
+    <set>
+      <if test="name != null">
+        NAME = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        QUESTION_ID = #{questionId,jdbcType=BIGINT},
+      </if>
+      <if test="containerId != null">
+        CONTAINER_ID = #{containerId,jdbcType=VARCHAR},
+      </if>
+      <if test="containerPort != null">
+        CONTAINER_PORT = #{containerPort,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        STATUS = #{status,jdbcType=VARCHAR},
+      </if>
+      <if test="createdAt != null">
+        CREATED_AT = #{createdAt,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updatedAt != null">
+        UPDATED_AT = #{updatedAt,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where ID = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.gec.ai_agent_ctf.generated.entity.Challenge">
+    update CHALLENGE
+    set NAME = #{name,jdbcType=VARCHAR},
+      QUESTION_ID = #{questionId,jdbcType=BIGINT},
+      CONTAINER_ID = #{containerId,jdbcType=VARCHAR},
+      CONTAINER_PORT = #{containerPort,jdbcType=VARCHAR},
+      STATUS = #{status,jdbcType=VARCHAR},
+      CREATED_AT = #{createdAt,jdbcType=TIMESTAMP},
+      UPDATED_AT = #{updatedAt,jdbcType=TIMESTAMP}
+    where ID = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

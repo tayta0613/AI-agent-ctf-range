@@ -1,0 +1,28 @@
+/* Tailwind CSS v4 入口 —— 通过 @tailwindcss/vite 插件编译
+ * CSS-first 配置：无需 tailwind.config.js / postcss.config.js
+ *
+ * 下面的 @theme 把现有 Apple 设计 token（见 variables.css 的 :root）
+ * 映射成 Tailwind 工具类命名空间，例如：
+ *   bg-accent / text-ink / border-line / text-accent-green ...
+ * 值与此处 variables.css 保持一致，作为单一视觉来源的“镜像”。
+ */
+@import "tailwindcss";
+
+@theme {
+  /* 强调色 */
+  --color-accent: #007aff;        /* --accent-blue */
+  --color-accent-green: #34c759;  /* --accent-green */
+  --color-accent-orange: #ff9500; /* --accent-orange */
+  --color-accent-red: #ff3b30;    /* --accent-red */
+
+  /* 文字 */
+  --color-ink: #1d1d1f;           /* --primary-text */
+  --color-ink-secondary: #6e6e73; /* --secondary-text */
+
+  /* 背景 */
+  --color-surface: #ffffff;       /* --primary-bg */
+  --color-surface-2: #f5f5f7;     /* --secondary-bg */
+
+  /* 边框 */
+  --color-line: #d2d2d7;          /* --border-color */
+}

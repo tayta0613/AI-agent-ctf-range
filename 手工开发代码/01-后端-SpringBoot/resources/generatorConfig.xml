@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE generatorConfiguration
+        PUBLIC "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+        "http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+<!--
+    MyBatis 逆向工程配置：根据数据库表结构自动生成实体类 / Mapper 接口 / Mapper XML。
+    运行方式：./mvnw mybatis-generator:generate
+    生成结果位于 com.gec.ai_agent_ctf.generated 包下，与手写 Mapper 相互独立、互不覆盖。
+
+    默认使用 H2 内存库（读取 schema-h2.sql 建表后逆向），无需远程 MySQL。
+-->
+<generatorConfiguration>
+    <context id="ctf" targetRuntime="MyBatis3">
+
+        <commentGenerator>
+            <property name="suppressAllComments" value="true"/>
+        </commentGenerator>
+
+        <!-- 逆向数据源：H2 MySQL 兼容模式，启动时自动执行 schema-h2.sql 建表 -->
+        <jdbcConnection driverClass="org.h2.Driver"
+                        connectionURL="jdbc:h2:mem:gen;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER;INIT=RUNSCRIPT FROM 'src/main/resources/schema-h2.sql'"
+                        userId="sa"
+                        password=""/>
+
+        <javaTypeResolver>
+            <property name="forceBigDecimals" value="false"/>
+        </javaTypeResolver>
+
+        <!-- 生成实体类 -->
+        <javaModelGenerator targetPackage="com.gec.ai_agent_ctf.generated.entity"
+                            targetProject="src/main/java"/>
+
+        <!-- 生成 Mapper XML -->
+        <sqlMapGenerator targetPackage="com.gec.ai_agent_ctf.generated.mapper"
+                         targetProject="src/main/resources"/>
+
+        <!-- 生成 Mapper 接口 -->
+        <javaClientGenerator type="XMLMAPPER"
+                             targetPackage="com.gec.ai_agent_ctf.generated.mapper"
+                             targetProject="src/main/java"/>
+
+        <table tableName="user" domainObjectName="User"/>
+        <table tableName="ctf_question" domainObjectName="CtfQuestion"/>
+        <table tableName="submit_record" domainObjectName="SubmitRecord"/>
+        <table tableName="challenge" domainObjectName="Challenge"/>
+        <table tableName="system_config" domainObjectName="SystemConfig"/>
+
+    </context>
+</generatorConfiguration>

@@ -1,0 +1,3253 @@
+AI Agent CTF 交互平台  V1.0
+源程序鉴别材料（每页 50 行，共 60 页）
+源码文件数：285，去空行后代码行数：43191
+======================================================================
+
+######################################################################
+#  源程序前 30 页（30 页）
+######################################################################
+
+AI Agent CTF 交互平台  V1.0        第 1 页  共 60 页
+----------------------------------------------------------------------
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/AiAgentCtfApplication.java ====================
+package com.gec.ai_agent_ctf;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.env.ConfigurableEnvironment;
+@SpringBootApplication
+public class AiAgentCtfApplication {
+	private static final Logger LOG = LoggerFactory.getLogger(AiAgentCtfApplication.class);
+	public static void main(String[] args) {
+		SpringApplication app = new SpringApplication(AiAgentCtfApplication.class);
+		ConfigurableEnvironment env = app.run(args).getEnvironment();
+		LOG.info("项目启动成功!");
+		LOG.info("地址:\thttp://{}:{}",env.getProperty("server.address"),env.getProperty("server.port"));		
+	}
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/annotation/AuthIgnore.java ====================
+package com.gec.ai_agent_ctf.annotation;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+/**
+ * 免鉴权注解：标注在 Controller 类或方法上，表示该接口无需登录即可访问。
+ * 未标注的接口会经过 JwtAuthInterceptor 统一校验 Authorization 令牌。
+ */
+@Target({ElementType.METHOD, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+public @interface AuthIgnore {
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/common/AbstractController.java ====================
+package com.gec.ai_agent_ctf.common;
+import com.gec.ai_agent_ctf.interceptor.JwtAuthInterceptor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import javax.servlet.http.HttpServletRequest;
+/**
+ * 控制器基类：提供统一日志对象，以及从鉴权拦截器写入的请求属性中读取当前登录用户信息。
+ * 各 Controller 继承本类即可复用，避免重复样板代码。
+ */
+public abstract class AbstractController {
+    protected final Logger LOG = LoggerFactory.getLogger(getClass());
+    /** 获取当前登录用户 ID（由 JwtAuthInterceptor 写入），未登录返回 null */
+    protected Long currentUserId() {
+        HttpServletRequest request = currentRequest();
+        return request == null ? null : (Long) request.getAttribute(JwtAuthInterceptor.ATTR_USER_ID);
+    }
+
+
+AI Agent CTF 交互平台  V1.0        第 2 页  共 60 页
+----------------------------------------------------------------------
+    /** 获取当前登录用户名 */
+    protected String currentUsername() {
+        HttpServletRequest request = currentRequest();
+        return request == null ? null : (String) request.getAttribute(JwtAuthInterceptor.ATTR_USERNAME);
+    }
+    /** 获取当前登录用户角色 */
+    protected String currentRole() {
+        HttpServletRequest request = currentRequest();
+        return request == null ? null : (String) request.getAttribute(JwtAuthInterceptor.ATTR_ROLE);
+    }
+    private HttpServletRequest currentRequest() {
+        ServletRequestAttributes attrs =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        return attrs == null ? null : attrs.getRequest();
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/common/Result.java ====================
+package com.gec.ai_agent_ctf.common;
+/**
+ * 统一返回对象：{ code, message, data }
+ * 所有接口统一返回该结构，前端只需判断 code == 200 即可。
+ */
+public class Result<T> {
+    private int code;
+    private String message;
+    private T data;
+    public Result() {
+    }
+    public Result(int code, String message, T data) {
+        this.code = code;
+        this.message = message;
+        this.data = data;
+    }
+    public static <T> Result<T> success() {
+        return new Result<>(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMessage(), null);
+    }
+    public static <T> Result<T> success(T data) {
+        return new Result<>(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMessage(), data);
+    }
+    public static <T> Result<T> error(ResultCode resultCode) {
+        return new Result<>(resultCode.getCode(), resultCode.getMessage(), null);
+    }
+    public static <T> Result<T> error(int code, String message) {
+        return new Result<>(code, message, null);
+    }
+    public static <T> Result<T> error(String message) {
+        return new Result<>(ResultCode.ERROR.getCode(), message, null);
+    }
+    public int getCode() {
+        return code;
+
+
+AI Agent CTF 交互平台  V1.0        第 3 页  共 60 页
+----------------------------------------------------------------------
+    }
+    public void setCode(int code) {
+        this.code = code;
+    }
+    public String getMessage() {
+        return message;
+    }
+    public void setMessage(String message) {
+        this.message = message;
+    }
+    public T getData() {
+        return data;
+    }
+    public void setData(T data) {
+        this.data = data;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/common/ResultCode.java ====================
+package com.gec.ai_agent_ctf.common;
+/**
+ * 统一返回码
+ */
+public enum ResultCode {
+    SUCCESS(200, "成功"),
+    BAD_REQUEST(400, "请求参数错误"),
+    UNAUTHORIZED(401, "未认证或登录已过期"),
+    FORBIDDEN(403, "无访问权限"),
+    NOT_FOUND(404, "资源不存在"),
+    ERROR(500, "服务器内部错误");
+    private final int code;
+    private final String message;
+    ResultCode(int code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+    public int getCode() {
+        return code;
+    }
+    public String getMessage() {
+        return message;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/AsyncConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import java.util.concurrent.Executor;
+/**
+
+
+AI Agent CTF 交互平台  V1.0        第 4 页  共 60 页
+----------------------------------------------------------------------
+ * 异步任务配置：为题目部署等耗时操作提供独立线程池。
+ */
+@Configuration
+@EnableAsync
+public class AsyncConfig {
+    @Bean(name = "deployExecutor")
+    public Executor deployExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(8);
+        executor.setQueueCapacity(50);
+        executor.setThreadNamePrefix("ctf-deploy-");
+        executor.initialize();
+        return executor;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/AuthConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import com.gec.ai_agent_ctf.interceptor.JwtAuthInterceptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+/**
+ * Web 配置：注册 JWT 统一鉴权拦截器，并放行静态资源、Swagger 等无需鉴权的路径。
+ */
+@Configuration
+public class AuthConfig implements WebMvcConfigurer {
+    @Autowired
+    private JwtAuthInterceptor jwtAuthInterceptor;
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(jwtAuthInterceptor)
+                .addPathPatterns("/api/**")
+                .excludePathPatterns(
+                        "/swagger-ui.html",
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/api-docs/**"
+                );
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/CorsConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+@Configuration
+
+
+AI Agent CTF 交互平台  V1.0        第 5 页  共 60 页
+----------------------------------------------------------------------
+public class CorsConfig {
+    @Bean
+    public CorsFilter corsFilter() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.addAllowedOriginPattern("*");
+        config.addAllowedHeader("*");
+        config.addAllowedMethod("*");
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return new CorsFilter(source);
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/MyBatisPlusConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.context.annotation.Configuration;
+@Configuration
+@MapperScan("com.gec.ai_agent_ctf.mapper")
+public class MyBatisPlusConfig {
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/QwenAIConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+@Configuration
+@ConfigurationProperties(prefix = "ai.qwen")
+public class QwenAIConfig {
+    private String apiKey;
+    private String baseUrl = "https://dashscope.aliyuncs.com/api/v1";
+    private String model = "qwen-turbo";
+    public String getApiKey() {
+        return apiKey;
+    }
+    public void setApiKey(String apiKey) {
+        this.apiKey = apiKey;
+    }
+    public String getBaseUrl() {
+        return baseUrl;
+    }
+    public void setBaseUrl(String baseUrl) {
+        this.baseUrl = baseUrl;
+    }
+    public String getModel() {
+        return model;
+    }
+    public void setModel(String model) {
+        this.model = model;
+    }
+}
+
+
+AI Agent CTF 交互平台  V1.0        第 6 页  共 60 页
+----------------------------------------------------------------------
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/SiliconFlowAIConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+@Configuration
+@ConfigurationProperties(prefix = "ai.siliconflow")
+public class SiliconFlowAIConfig {
+    private String apiKey;
+    private String baseUrl = "https://api.siliconflow.cn/v1";
+    private String model = "Qwen/Qwen3-8B";
+    public String getApiKey() {
+        return apiKey;
+    }
+    public void setApiKey(String apiKey) {
+        this.apiKey = apiKey;
+    }
+    public String getBaseUrl() {
+        return baseUrl;
+    }
+    public void setBaseUrl(String baseUrl) {
+        this.baseUrl = baseUrl;
+    }
+    public String getModel() {
+        return model;
+    }
+    public void setModel(String model) {
+        this.model = model;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/SwaggerConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+/**
+ * Swagger / OpenAPI 文档配置
+ * 访问地址：http://localhost:8080/swagger-ui.html
+ */
+@Configuration
+public class SwaggerConfig {
+    @Bean
+    public OpenAPI openAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("AI Agent CTF 平台 API")
+                        .description("AI Agent CTF 智能网络安全竞赛平台 后端接口文档")
+                        .version("1.0")
+                        .contact(new Contact().name("AI Agent CTF").email("contact@ai-ctf.com")));
+
+
+AI Agent CTF 交互平台  V1.0        第 7 页  共 60 页
+----------------------------------------------------------------------
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/config/ZhipuAIConfig.java ====================
+package com.gec.ai_agent_ctf.config;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+@Configuration
+public class ZhipuAIConfig {
+    @Value("${ZAI_API_KEY:}")
+    private String apiKey;
+    public String getApiKey() {
+        return apiKey;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/AdminConfigController.java ====================
+package com.gec.ai_agent_ctf.controller;
+import com.gec.ai_agent_ctf.annotation.AuthIgnore;
+import com.gec.ai_agent_ctf.common.AbstractController;
+import com.gec.ai_agent_ctf.common.Result;
+import com.gec.ai_agent_ctf.entity.SystemConfig;
+import com.gec.ai_agent_ctf.exception.BusinessException;
+import com.gec.ai_agent_ctf.service.SystemConfigService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+@RestController
+@RequestMapping("/api/admin")
+@CrossOrigin(origins = "*")
+@AuthIgnore
+public class AdminConfigController extends AbstractController {
+    @Autowired
+    private SystemConfigService systemConfigService;
+    @GetMapping("/config")
+    public Result<SystemConfig> getConfig() {
+        return Result.success(systemConfigService.getConfig());
+    }
+    @PostMapping("/config")
+    public Result<SystemConfig> saveConfig(@RequestBody SystemConfig config) {
+        if (config.getSiteName() == null || config.getSiteName().trim().isEmpty()) {
+            throw new BusinessException(400, "站点名称不能为空");
+        }
+        if (config.getContainerTimeout() != null &&
+                (config.getContainerTimeout() < 5 || config.getContainerTimeout() > 1440)) {
+            throw new BusinessException(400, "容器超时时间范围为 5-1440 分钟");
+        }
+        boolean success = systemConfigService.saveConfig(config);
+        if (!success) {
+            throw new BusinessException("配置保存失败");
+        }
+        return Result.success(systemConfigService.getConfig());
+    }
+
+
+AI Agent CTF 交互平台  V1.0        第 8 页  共 60 页
+----------------------------------------------------------------------
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/CtfController.java ====================
+package com.gec.ai_agent_ctf.controller;
+import com.gec.ai_agent_ctf.annotation.AuthIgnore;
+import com.gec.ai_agent_ctf.common.AbstractController;
+import com.gec.ai_agent_ctf.common.Result;
+import com.gec.ai_agent_ctf.dto.QuestionGenerateRequest;
+import com.gec.ai_agent_ctf.dto.QuestionGenerateResponse;
+import com.gec.ai_agent_ctf.entity.CtfQuestion;
+import com.gec.ai_agent_ctf.entity.User;
+import com.gec.ai_agent_ctf.exception.BusinessException;
+import com.gec.ai_agent_ctf.mapper.CtfQuestionMapper;
+import com.gec.ai_agent_ctf.mapper.UserMapper;
+import com.gec.ai_agent_ctf.service.CtfQuestionService;
+import com.gec.ai_agent_ctf.service.DockerDeployService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import javax.validation.Valid;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+@RestController
+@RequestMapping("/api/ctf")
+@CrossOrigin(origins = "*")
+@AuthIgnore
+public class CtfController extends AbstractController {
+    @Autowired
+    private CtfQuestionService ctfQuestionService;
+    @Autowired
+    private CtfQuestionMapper ctfQuestionMapper;
+    @Autowired
+    private DockerDeployService dockerDeployService;
+    @Autowired
+    private UserMapper userMapper;
+    @PostMapping("/generate")
+    public Result<QuestionGenerateResponse> generateQuestion(@Valid @RequestBody QuestionGenerateRequest request) {
+        return Result.success(ctfQuestionService.generateQuestion(
+                request.getCategory(),
+                request.getDifficulty(),
+                request.getPrompt()));
+    }
+    @GetMapping("/stats")
+    public Result<Map<String, Object>> getStats() {
+        List<CtfQuestion> questions = ctfQuestionMapper.selectAll();
+        List<User> users = userMapper.selectAll();
+        Long totalQuestions = (long) questions.size();
+        Long totalUsers = (long) users.size();
+        Map<String, Object> data = new HashMap<>();
+        data.put("totalQuestions", totalQuestions);
+        data.put("totalUsers", totalUsers);
+
+
+AI Agent CTF 交互平台  V1.0        第 9 页  共 60 页
+----------------------------------------------------------------------
+        data.put("activeUsers", Math.max(1L, totalUsers / 10));
+        return Result.success(data);
+    }
+    @GetMapping("/questions")
+    public Result<List<CtfQuestion>> getAllQuestions() {
+        return Result.success(ctfQuestionMapper.selectAll());
+    }
+    @GetMapping("/questions/{id}")
+    public Result<CtfQuestion> getQuestion(@PathVariable Long id) {
+        CtfQuestion question = ctfQuestionMapper.selectById(id);
+        if (question == null) {
+            throw new BusinessException(404, "题目不存在");
+        }
+        return Result.success(question);
+    }
+    @DeleteMapping("/questions/{id}")
+    public Result<String> deleteQuestion(@PathVariable Long id) {
+        CtfQuestion question = ctfQuestionMapper.selectById(id);
+        if (question == null) {
+            throw new BusinessException(404, "题目不存在");
+        }
+        if (question.getDeploymentPath() != null) {
+            dockerDeployService.removeChallenge(question.getDeploymentPath());
+        }
+        ctfQuestionMapper.deleteById(id);
+        return Result.success("题目删除成功");
+    }
+    @PostMapping("/deploy/{id}")
+    public Result<String> deployQuestion(@PathVariable Long id) {
+        CtfQuestion question = ctfQuestionMapper.selectById(id);
+        if (question == null) {
+            throw new BusinessException(404, "题目不存在");
+        }
+        if (isBlank(question.getDockerfile()) || isBlank(question.getDockerCompose())) {
+            throw new BusinessException("部署失败：题目缺少 Dockerfile 或 docker-compose.yml");
+        }
+        // 异步部署：立即返回，后台执行 docker compose up，前端轮询题目状态
+        dockerDeployService.deployAsync(id);
+        return Result.success("部署任务已提交，请稍后刷新查看状态");
+    }
+    @PostMapping("/stop/{id}")
+    public Result<String> stopQuestion(@PathVariable Long id) {
+        CtfQuestion question = ctfQuestionMapper.selectById(id);
+        if (question == null) {
+            throw new BusinessException(404, "题目不存在");
+        }
+        boolean success = dockerDeployService.stopChallenge(question.getDeploymentPath());
+        if (!success) {
+            throw new BusinessException("停止失败，请检查 Docker 环境");
+        }
+
+
+AI Agent CTF 交互平台  V1.0        第 10 页  共 60 页
+----------------------------------------------------------------------
+        question.setStatus("stopped");
+        ctfQuestionMapper.update(question);
+        return Result.success("停止成功");
+    }
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/IndexController.java ====================
+package com.gec.ai_agent_ctf.controller;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+@Controller
+public class IndexController {
+    @GetMapping("/")
+    public String index() {
+        return "redirect:/index.html";
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/QwenController.java ====================
+package com.gec.ai_agent_ctf.controller;
+import com.gec.ai_agent_ctf.annotation.AuthIgnore;
+import com.gec.ai_agent_ctf.common.AbstractController;
+import com.gec.ai_agent_ctf.common.Result;
+import com.gec.ai_agent_ctf.exception.BusinessException;
+import com.gec.ai_agent_ctf.service.QwenAIService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.Map;
+@RestController
+@RequestMapping("/api/qwen")
+@CrossOrigin(origins = "*")
+@AuthIgnore
+public class QwenController extends AbstractController {
+    @Autowired
+    private QwenAIService qwenAIService;
+    @PostMapping("/chat")
+    public Result<Map<String, Object>> chat(@RequestBody Map<String, String> request) {
+        String message = request.get("message");
+        if (message == null || message.trim().isEmpty()) {
+            throw new BusinessException(400, "消息内容不能为空");
+        }
+        String response = qwenAIService.chat(message);
+        if (response == null) {
+            throw new BusinessException("千问API调用失败");
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("response", response);
+        data.put("model", "qwen-turbo");
+
+
+AI Agent CTF 交互平台  V1.0        第 11 页  共 60 页
+----------------------------------------------------------------------
+        return Result.success(data);
+    }
+    @PostMapping("/analyze")
+    public Result<Map<String, Object>> analyze(@RequestBody Map<String, String> request) {
+        String code = request.get("code");
+        String language = request.getOrDefault("language", "unknown");
+        if (code == null || code.trim().isEmpty()) {
+            throw new BusinessException(400, "代码内容不能为空");
+        }
+        String response = qwenAIService.analyzeCode(code, language);
+        if (response == null) {
+            throw new BusinessException("代码分析失败");
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("analysis", response);
+        data.put("language", language);
+        return Result.success(data);
+    }
+    @GetMapping("/status")
+    public Result<Map<String, String>> status() {
+        Map<String, String> data = new HashMap<>();
+        data.put("status", "online");
+        data.put("service", "qwen");
+        data.put("model", "qwen-turbo");
+        return Result.success(data);
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/RecommendController.java ====================
+package com.gec.ai_agent_ctf.controller;
+import com.gec.ai_agent_ctf.annotation.AuthIgnore;
+import com.gec.ai_agent_ctf.common.AbstractController;
+import com.gec.ai_agent_ctf.common.Result;
+import com.gec.ai_agent_ctf.dto.RecommendationDTO;
+import com.gec.ai_agent_ctf.dto.RecommendationRequest;
+import com.gec.ai_agent_ctf.dto.UserSimilarityDTO;
+import com.gec.ai_agent_ctf.service.QuestionRecommendService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+/**
+ * 题目推荐Controller
+ * 提供基于用户相似度的智能题目推荐接口
+ */
+@RestController
+@RequestMapping("/api/recommend")
+@CrossOrigin(origins = "*")
+@AuthIgnore
+public class RecommendController extends AbstractController {
+
+
+AI Agent CTF 交互平台  V1.0        第 12 页  共 60 页
+----------------------------------------------------------------------
+    @Autowired
+    private QuestionRecommendService questionRecommendService;
+    /**
+     * 获取个性化题目推荐
+     */
+    @GetMapping("/questions")
+    public Result<List<RecommendationDTO>> getRecommendations(
+            @RequestParam Long userId,
+            @RequestParam(required = false, defaultValue = "10") Integer limit,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String difficulty,
+            @RequestParam(required = false, defaultValue = "5") Integer topKSimilarUsers) {
+        RecommendationRequest request = new RecommendationRequest();
+        request.setUserId(userId);
+        request.setLimit(limit);
+        request.setCategory(category);
+        request.setDifficulty(difficulty);
+        request.setTopKSimilarUsers(topKSimilarUsers);
+        return Result.success(questionRecommendService.getRecommendations(request));
+    }
+    /**
+     * 获取相似用户列表
+     */
+    @GetMapping("/similar-users")
+    public Result<List<UserSimilarityDTO>> getSimilarUsers(
+            @RequestParam Long userId,
+            @RequestParam(required = false, defaultValue = "10") Integer topK) {
+        return Result.success(questionRecommendService.getSimilarUsers(userId, topK));
+    }
+    /**
+     * 获取用户特征向量
+     */
+    @GetMapping("/user-profile")
+    public Result<Map<String, Object>> getUserProfile(@RequestParam Long userId) {
+        double[] vector = questionRecommendService.getUserFeatureVector(userId);
+        Map<String, Object> profile = new HashMap<>();
+        profile.put("web", Math.round(vector[0] * 100) / 100.0);
+        profile.put("crypto", Math.round(vector[1] * 100) / 100.0);
+        profile.put("reverse", Math.round(vector[2] * 100) / 100.0);
+        profile.put("misc", Math.round(vector[3] * 100) / 100.0);
+        profile.put("suggestion", generateAbilitySuggestion(vector));
+        return Result.success(profile);
+    }
+    /**
+     * 获取特定类别的推荐题目
+     */
+    @GetMapping("/category")
+    public Result<List<RecommendationDTO>> getCategoryRecommendations(
+            @RequestParam Long userId,
+            @RequestParam String category,
+
+
+AI Agent CTF 交互平台  V1.0        第 13 页  共 60 页
+----------------------------------------------------------------------
+            @RequestParam(required = false, defaultValue = "5") Integer limit) {
+        return Result.success(questionRecommendService.getCategoryRecommendations(userId, category, limit));
+    }
+    /**
+     * 计算用户相似度
+     */
+    @GetMapping("/similarity")
+    public Result<Map<String, Object>> calculateSimilarity(
+            @RequestParam Long userIdA,
+            @RequestParam Long userIdB) {
+        double[] vectorA = questionRecommendService.getUserFeatureVector(userIdA);
+        double[] vectorB = questionRecommendService.getUserFeatureVector(userIdB);
+        double similarity = questionRecommendService.calculateCosineSimilarity(vectorA, vectorB);
+        Map<String, Object> data = new HashMap<>();
+        data.put("similarity", Math.round(similarity * 100) / 100.0);
+        data.put("userIdA", userIdA);
+        data.put("userIdB", userIdB);
+        return Result.success(data);
+    }
+    /**
+     * 生成能力分析建议
+     */
+    private String generateAbilitySuggestion(double[] vector) {
+        StringBuilder sb = new StringBuilder();
+        String[] categoryNames = {"Web安全", "密码学", "逆向工程", "杂项"};
+        double maxAbility = 0;
+        int maxIndex = 0;
+        double minAbility = 1;
+        int minIndex = 0;
+        for (int i = 0; i < vector.length; i++) {
+            if (vector[i] > maxAbility) {
+                maxAbility = vector[i];
+                maxIndex = i;
+            }
+            if (vector[i] < minAbility) {
+                minAbility = vector[i];
+                minIndex = i;
+            }
+        }
+        sb.append(String.format("您在%s方面表现最强(正确率%.0f%%)，",
+                categoryNames[maxIndex], maxAbility * 100));
+        if (minAbility < 0.5) {
+            sb.append(String.format("建议加强%s的练习(正确率%.0f%%)。",
+                    categoryNames[minIndex], minAbility * 100));
+        }
+        return sb.toString();
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/UserController.java ====================
+package com.gec.ai_agent_ctf.controller;
+
+
+AI Agent CTF 交互平台  V1.0        第 14 页  共 60 页
+----------------------------------------------------------------------
+import com.gec.ai_agent_ctf.annotation.AuthIgnore;
+import com.gec.ai_agent_ctf.common.AbstractController;
+import com.gec.ai_agent_ctf.common.Result;
+import com.gec.ai_agent_ctf.dto.LoginResponse;
+import com.gec.ai_agent_ctf.entity.User;
+import com.gec.ai_agent_ctf.exception.BusinessException;
+import com.gec.ai_agent_ctf.mapper.UserMapper;
+import com.gec.ai_agent_ctf.util.JwtUtil;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+@RestController
+@RequestMapping("/api/user")
+@CrossOrigin(origins = "*")
+public class UserController extends AbstractController {
+    // 基础邮箱格式校验
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    @Autowired
+    private UserMapper userMapper;
+    // ==================== 注册 ====================
+    @AuthIgnore
+    @PostMapping("/register")
+    public Result<LoginResponse.LoginData> register(@RequestBody Map<String, String> request) {
+        String username = request.get("username");
+        String password = request.get("password");
+        String email = request.get("email");
+        if (username == null || username.trim().length() < 3) {
+            throw new BusinessException(400, "用户名至少需要3个字符");
+        }
+        if (password == null || password.length() < 8) {
+            throw new BusinessException(400, "密码至少需要8位");
+        }
+        if (email != null && !email.isEmpty() && !EMAIL_PATTERN.matcher(email).matches()) {
+            throw new BusinessException(400, "邮箱格式不正确");
+        }
+        username = username.trim();
+        User existingUser = userMapper.selectByUsername(username);
+        if (existingUser != null) {
+            throw new BusinessException(400, "用户名已存在");
+        }
+        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(hashedPassword);
+        user.setEmail(email);
+
+
+AI Agent CTF 交互平台  V1.0        第 15 页  共 60 页
+----------------------------------------------------------------------
+        user.setRole("user");
+        userMapper.insert(user);
+        String token = JwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
+        LoginResponse.LoginData data = new LoginResponse.LoginData(
+                token, user.getId(), user.getUsername(), user.getRole());
+        LOG.info("新用户注册成功: userId={}, username={}", user.getId(), username);
+        return Result.success(data);
+    }
+    // ==================== 登录 ====================
+    @AuthIgnore
+    @PostMapping("/login")
+    public Result<LoginResponse.LoginData> login(@RequestBody Map<String, String> request) {
+        String username = request.get("username");
+        String password = request.get("password");
+        if (username == null || username.trim().isEmpty()) {
+            throw new BusinessException(400, "请输入用户名");
+        }
+        if (password == null || password.isEmpty()) {
+            throw new BusinessException(400, "请输入密码");
+        }
+        username = username.trim();
+        User user = userMapper.selectByUsername(username);
+        if (user == null || !BCrypt.checkpw(password, user.getPassword())) {
+            throw new BusinessException(400, "用户名或密码错误");
+        }
+        String token = JwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
+        LoginResponse.LoginData data = new LoginResponse.LoginData(
+                token, user.getId(), user.getUsername(), user.getRole());
+        LOG.info("用户登录成功: userId={}, username={}", user.getId(), username);
+        return Result.success(data);
+    }
+    // ==================== 当前用户信息（由 JwtAuthInterceptor 统一鉴权） ====================
+    @GetMapping("/me")
+    public Result<LoginResponse.LoginData> getCurrentUser(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        Long userId = currentUserId();
+        String username = currentUsername();
+        String role = currentRole();
+        if (userId == null) {
+            throw new BusinessException(401, "未提供有效的认证令牌");
+        }
+        String token = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7) : "";
+        LoginResponse.LoginData data = new LoginResponse.LoginData(token, userId, username, role);
+        return Result.success(data);
+    }
+    // ==================== 平台统计 ====================
+    @AuthIgnore
+    @GetMapping("/stats")
+    public Result<Map<String, Object>> getStats() {
+
+
+AI Agent CTF 交互平台  V1.0        第 16 页  共 60 页
+----------------------------------------------------------------------
+        List<User> users = userMapper.selectAll();
+        Long totalUsers = (long) users.size();
+        Map<String, Object> data = new HashMap<>();
+        data.put("totalUsers", totalUsers);
+        data.put("activeUsers", Math.max(1L, totalUsers / 10));
+        return Result.success(data);
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/controller/UserStatsController.java ====================
+package com.gec.ai_agent_ctf.controller;
+import com.gec.ai_agent_ctf.annotation.AuthIgnore;
+import com.gec.ai_agent_ctf.common.AbstractController;
+import com.gec.ai_agent_ctf.common.Result;
+import com.gec.ai_agent_ctf.entity.CategoryStats;
+import com.gec.ai_agent_ctf.entity.CtfQuestion;
+import com.gec.ai_agent_ctf.entity.SubmitRecord;
+import com.gec.ai_agent_ctf.entity.UserStats;
+import com.gec.ai_agent_ctf.exception.BusinessException;
+import com.gec.ai_agent_ctf.mapper.CtfQuestionMapper;
+import com.gec.ai_agent_ctf.mapper.SubmitRecordMapper;
+import com.gec.ai_agent_ctf.service.UserStatsService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+@RestController
+@RequestMapping("/api/user")
+@CrossOrigin(origins = "*")
+@AuthIgnore
+public class UserStatsController extends AbstractController {
+    @Autowired
+    private UserStatsService userStatsService;
+    @Autowired
+    private SubmitRecordMapper submitRecordMapper;
+    @Autowired
+    private CtfQuestionMapper ctfQuestionMapper;
+    @GetMapping("/stats/{userId}")
+    public Result<UserStats> getUserStats(@PathVariable Long userId) {
+        return Result.success(userStatsService.getUserStats(userId));
+    }
+    @GetMapping("/records/{userId}")
+    public Result<List<SubmitRecord>> getUserRecords(@PathVariable Long userId) {
+        return Result.success(userStatsService.getUserSubmitRecords(userId));
+    }
+    @GetMapping("/ability/{userId}")
+    public Result<Map<String, Object>> getAbilityData(@PathVariable Long userId) {
+        List<CategoryStats> categoryStats = userStatsService.getCategoryStats(userId);
+        UserStats abilityData = userStatsService.getAbilityData(userId);
+
+
+AI Agent CTF 交互平台  V1.0        第 17 页  共 60 页
+----------------------------------------------------------------------
+        Map<String, Object> data = new HashMap<>();
+        data.put("categoryStats", categoryStats);
+        data.put("totalScore", abilityData.getTotalScore());
+        data.put("solvedCount", abilityData.getSolvedCount());
+        data.put("accuracyRate", abilityData.getAccuracyRate());
+        List<String> weakCategories = categoryStats.stream()
+                .filter(cs -> cs.getAccuracy() < 50)
+                .map(CategoryStats::getCategory)
+                .collect(Collectors.toList());
+        data.put("weakCategories", weakCategories);
+        Map<String, Integer> recommendScore = new HashMap<>();
+        for (CategoryStats cs : categoryStats) {
+            recommendScore.put(cs.getCategory(), cs.getAccuracy());
+        }
+        data.put("recommendScore", recommendScore);
+        return Result.success(data);
+    }
+    @PostMapping("/submit")
+    public Result<Map<String, Object>> submitAnswer(@RequestBody Map<String, Object> request) {
+        Long userId = toLong(request.get("userId"));
+        Long questionId = toLong(request.get("questionId"));
+        String answer = request.get("answer") == null ? "" : request.get("answer").toString().trim();
+        Integer timeSpent = toInteger(request.getOrDefault("timeSpent", 0));
+        if (userId == null || questionId == null) {
+            throw new BusinessException(400, "userId 和 questionId 不能为空");
+        }
+        CtfQuestion question = ctfQuestionMapper.selectById(questionId);
+        if (question == null) {
+            throw new BusinessException(404, "题目不存在");
+        }
+        boolean correct = question.getFlag() != null && question.getFlag().trim().equalsIgnoreCase(answer);
+        int score = correct && question.getScore() != null ? question.getScore() : 0;
+        SubmitRecord record = new SubmitRecord();
+        record.setUserId(userId);
+        record.setQuestionId(questionId);
+        record.setAnswer(answer);
+        record.setCorrect(correct);
+        record.setScore(score);
+        record.setTimeSpent(timeSpent);
+        submitRecordMapper.insert(record);
+        Map<String, Object> data = new HashMap<>();
+        data.put("correct", correct);
+        data.put("score", score);
+        data.put("message", correct ? "回答正确" : "回答错误");
+        return Result.success(data);
+    }
+    private Long toLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+
+
+AI Agent CTF 交互平台  V1.0        第 18 页  共 60 页
+----------------------------------------------------------------------
+        try {
+            return Long.valueOf(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+    private Integer toInteger(Object value) {
+        if (value == null) {
+            return 0;
+        }
+        try {
+            return Integer.valueOf(value.toString());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/dto/LoginResponse.java ====================
+package com.gec.ai_agent_ctf.dto;
+/**
+ * 登录/注册统一响应 DTO
+ */
+public class LoginResponse {
+    private boolean success;
+    private String message;
+    private LoginData data;
+    public LoginResponse() {
+    }
+    public LoginResponse(boolean success, String message, LoginData data) {
+        this.success = success;
+        this.message = message;
+        this.data = data;
+    }
+    public boolean isSuccess() {
+        return success;
+    }
+    public void setSuccess(boolean success) {
+        this.success = success;
+    }
+    public String getMessage() {
+        return message;
+    }
+    public void setMessage(String message) {
+        this.message = message;
+    }
+    public LoginData getData() {
+        return data;
+    }
+    public void setData(LoginData data) {
+        this.data = data;
+
+
+AI Agent CTF 交互平台  V1.0        第 19 页  共 60 页
+----------------------------------------------------------------------
+    }
+    /**
+     * 登录/注册返回的用户数据
+     */
+    public static class LoginData {
+        private String token;
+        private Long userId;
+        private String username;
+        private String role;
+        public LoginData() {
+        }
+        public LoginData(String token, Long userId, String username, String role) {
+            this.token = token;
+            this.userId = userId;
+            this.username = username;
+            this.role = role;
+        }
+        public String getToken() {
+            return token;
+        }
+        public void setToken(String token) {
+            this.token = token;
+        }
+        public Long getUserId() {
+            return userId;
+        }
+        public void setUserId(Long userId) {
+            this.userId = userId;
+        }
+        public String getUsername() {
+            return username;
+        }
+        public void setUsername(String username) {
+            this.username = username;
+        }
+        public String getRole() {
+            return role;
+        }
+        public void setRole(String role) {
+            this.role = role;
+        }
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/dto/QuestionGenerateRequest.java ====================
+package com.gec.ai_agent_ctf.dto;
+import javax.validation.constraints.NotBlank;
+public class QuestionGenerateRequest {
+    @NotBlank(message = "题目类别不能为空")
+    private String category;
+    @NotBlank(message = "题目难度不能为空")
+
+
+AI Agent CTF 交互平台  V1.0        第 20 页  共 60 页
+----------------------------------------------------------------------
+    private String difficulty;
+    private String prompt;
+    private String apiKey;
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+    public String getDifficulty() { return difficulty; }
+    public void setDifficulty(String difficulty) { this.difficulty = difficulty; }
+    public String getPrompt() { return prompt; }
+    public void setPrompt(String prompt) { this.prompt = prompt; }
+    public String getApiKey() { return apiKey; }
+    public void setApiKey(String apiKey) { this.apiKey = apiKey; }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/dto/QuestionGenerateResponse.java ====================
+package com.gec.ai_agent_ctf.dto;
+public class QuestionGenerateResponse {
+    private Long questionId;
+    private String title;
+    private String description;
+    private String flag;
+    private String dockerfile;
+    private String dockerCompose;
+    private String writeup;
+    private String objectives;
+    private String steps;
+    private String learning;
+    private String containerPort;
+    private String message;
+    private Boolean success;
+    public Long getQuestionId() { return questionId; }
+    public void setQuestionId(Long questionId) { this.questionId = questionId; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getFlag() { return flag; }
+    public void setFlag(String flag) { this.flag = flag; }
+    public String getDockerfile() { return dockerfile; }
+    public void setDockerfile(String dockerfile) { this.dockerfile = dockerfile; }
+    public String getDockerCompose() { return dockerCompose; }
+    public void setDockerCompose(String dockerCompose) { this.dockerCompose = dockerCompose; }
+    public String getWriteup() { return writeup; }
+    public void setWriteup(String writeup) { this.writeup = writeup; }
+    public String getObjectives() { return objectives; }
+    public void setObjectives(String objectives) { this.objectives = objectives; }
+    public String getSteps() { return steps; }
+    public void setSteps(String steps) { this.steps = steps; }
+    public String getLearning() { return learning; }
+    public void setLearning(String learning) { this.learning = learning; }
+    public String getContainerPort() { return containerPort; }
+    public void setContainerPort(String containerPort) { this.containerPort = containerPort; }
+
+
+AI Agent CTF 交互平台  V1.0        第 21 页  共 60 页
+----------------------------------------------------------------------
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
+    public Boolean getSuccess() { return success; }
+    public void setSuccess(Boolean success) { this.success = success; }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/dto/RecommendationDTO.java ====================
+package com.gec.ai_agent_ctf.dto;
+import java.io.Serializable;
+import java.util.List;
+/**
+ * 题目推荐结果DTO
+ */
+public class RecommendationDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
+    /**
+     * 题目ID
+     */
+    private Long questionId;
+    /**
+     * 题目名称
+     */
+    private String title;
+    /**
+     * 题目类别
+     */
+    private String category;
+    /**
+     * 难度等级
+     */
+    private String difficulty;
+    /**
+     * 推荐分数 (0-100)
+     */
+    private Double recommendScore;
+    /**
+     * 推荐理由
+     */
+    private String reason;
+    /**
+     * 相似用户数
+     */
+    private Integer similarUsersCount;
+    /**
+     * 预计解题时间(分钟)
+     */
+    private Integer estimatedTime;
+    /**
+     * 题目分值
+     */
+    private Integer score;
+
+
+AI Agent CTF 交互平台  V1.0        第 22 页  共 60 页
+----------------------------------------------------------------------
+    /**
+     * 题目描述
+     */
+    private String description;
+    public RecommendationDTO() {
+    }
+    public RecommendationDTO(Long questionId, String title, String category, String difficulty,
+                            Double recommendScore, String reason) {
+        this.questionId = questionId;
+        this.title = title;
+        this.category = category;
+        this.difficulty = difficulty;
+        this.recommendScore = recommendScore;
+        this.reason = reason;
+    }
+    public Long getQuestionId() {
+        return questionId;
+    }
+    public void setQuestionId(Long questionId) {
+        this.questionId = questionId;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public void setTitle(String title) {
+        this.title = title;
+    }
+    public String getCategory() {
+        return category;
+    }
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    public String getDifficulty() {
+        return difficulty;
+    }
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+    public Double getRecommendScore() {
+        return recommendScore;
+    }
+    public void setRecommendScore(Double recommendScore) {
+        this.recommendScore = recommendScore;
+    }
+    public String getReason() {
+        return reason;
+    }
+    public void setReason(String reason) {
+        this.reason = reason;
+
+
+AI Agent CTF 交互平台  V1.0        第 23 页  共 60 页
+----------------------------------------------------------------------
+    }
+    public Integer getSimilarUsersCount() {
+        return similarUsersCount;
+    }
+    public void setSimilarUsersCount(Integer similarUsersCount) {
+        this.similarUsersCount = similarUsersCount;
+    }
+    public Integer getEstimatedTime() {
+        return estimatedTime;
+    }
+    public void setEstimatedTime(Integer estimatedTime) {
+        this.estimatedTime = estimatedTime;
+    }
+    public Integer getScore() {
+        return score;
+    }
+    public void setScore(Integer score) {
+        this.score = score;
+    }
+    public String getDescription() {
+        return description;
+    }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/dto/RecommendationRequest.java ====================
+package com.gec.ai_agent_ctf.dto;
+import java.io.Serializable;
+/**
+ * 推荐请求DTO
+ */
+public class RecommendationRequest implements Serializable {
+    private static final long serialVersionUID = 1L;
+    /**
+     * 用户ID
+     */
+    private Long userId;
+    /**
+     * 推荐数量 (默认10)
+     */
+    private Integer limit;
+    /**
+     * 题目类别筛选 (可选)
+     */
+    private String category;
+    /**
+     * 难度筛选 (可选)
+     */
+    private String difficulty;
+
+
+AI Agent CTF 交互平台  V1.0        第 24 页  共 60 页
+----------------------------------------------------------------------
+    /**
+     * 相似用户数量 (默认5)
+     */
+    private Integer topKSimilarUsers;
+    public RecommendationRequest() {
+        this.limit = 10;
+        this.topKSimilarUsers = 5;
+    }
+    public Long getUserId() {
+        return userId;
+    }
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+    public Integer getLimit() {
+        return limit;
+    }
+    public void setLimit(Integer limit) {
+        this.limit = limit;
+    }
+    public String getCategory() {
+        return category;
+    }
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    public String getDifficulty() {
+        return difficulty;
+    }
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+    public Integer getTopKSimilarUsers() {
+        return topKSimilarUsers;
+    }
+    public void setTopKSimilarUsers(Integer topKSimilarUsers) {
+        this.topKSimilarUsers = topKSimilarUsers;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/dto/UserSimilarityDTO.java ====================
+package com.gec.ai_agent_ctf.dto;
+import java.io.Serializable;
+/**
+ * 用户相似度DTO
+ */
+public class UserSimilarityDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
+    /**
+     * 用户ID
+     */
+
+
+AI Agent CTF 交互平台  V1.0        第 25 页  共 60 页
+----------------------------------------------------------------------
+    private Long userId;
+    /**
+     * 相似度得分 (0-1)
+     */
+    private Double similarity;
+    public UserSimilarityDTO() {
+    }
+    public UserSimilarityDTO(Long userId, Double similarity) {
+        this.userId = userId;
+        this.similarity = similarity;
+    }
+    public Long getUserId() {
+        return userId;
+    }
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+    public Double getSimilarity() {
+        return similarity;
+    }
+    public void setSimilarity(Double similarity) {
+        this.similarity = similarity;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/entity/CategoryStats.java ====================
+package com.gec.ai_agent_ctf.entity;
+import java.io.Serializable;
+public class CategoryStats implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String category;
+    private Integer total;
+    private Integer correct;
+    private Integer score;
+    private Integer accuracy;
+    public CategoryStats() {
+    }
+    public CategoryStats(String category, Integer total, Integer correct, Integer score, Integer accuracy) {
+        this.category = category;
+        this.total = total;
+        this.correct = correct;
+        this.score = score;
+        this.accuracy = accuracy;
+    }
+    public String getCategory() {
+        return category;
+    }
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    public Integer getTotal() {
+
+
+AI Agent CTF 交互平台  V1.0        第 26 页  共 60 页
+----------------------------------------------------------------------
+        return total;
+    }
+    public void setTotal(Integer total) {
+        this.total = total;
+    }
+    public Integer getCorrect() {
+        return correct;
+    }
+    public void setCorrect(Integer correct) {
+        this.correct = correct;
+    }
+    public Integer getScore() {
+        return score;
+    }
+    public void setScore(Integer score) {
+        this.score = score;
+    }
+    public Integer getAccuracy() {
+        return accuracy;
+    }
+    public void setAccuracy(Integer accuracy) {
+        this.accuracy = accuracy;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/entity/Challenge.java ====================
+package com.gec.ai_agent_ctf.entity;
+import java.util.Date;
+public class Challenge {
+    private Long id;
+    private String name;
+    private Long questionId;
+    private String containerId;
+    private String containerPort;
+    private String status;
+    private Date createdAt;
+    private Date updatedAt;
+    public Challenge() {
+    }
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+    public String getName() {
+        return name;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
+
+
+AI Agent CTF 交互平台  V1.0        第 27 页  共 60 页
+----------------------------------------------------------------------
+    public Long getQuestionId() {
+        return questionId;
+    }
+    public void setQuestionId(Long questionId) {
+        this.questionId = questionId;
+    }
+    public String getContainerId() {
+        return containerId;
+    }
+    public void setContainerId(String containerId) {
+        this.containerId = containerId;
+    }
+    public String getContainerPort() {
+        return containerPort;
+    }
+    public void setContainerPort(String containerPort) {
+        this.containerPort = containerPort;
+    }
+    public String getStatus() {
+        return status;
+    }
+    public void setStatus(String status) {
+        this.status = status;
+    }
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
+    public Date getUpdatedAt() {
+        return updatedAt;
+    }
+    public void setUpdatedAt(Date updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/entity/CtfQuestion.java ====================
+package com.gec.ai_agent_ctf.entity;
+import java.util.Date;
+public class CtfQuestion {
+    private Long id;
+    private String title;
+    private String category;
+    private String difficulty;
+    private String description;
+    private String flag;
+    private String dockerfile;
+    private String dockerCompose;
+    private String writeup;
+
+
+AI Agent CTF 交互平台  V1.0        第 28 页  共 60 页
+----------------------------------------------------------------------
+    private String hints;
+    private String objectives;
+    private String steps;
+    private String learning;
+    private String deploymentPath;
+    private Integer containerPort;
+    private String status;
+    private Integer score;
+    private Integer solvedCount;
+    private Date createdAt;
+    private Date updatedAt;
+    public CtfQuestion() {
+    }
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public void setTitle(String title) {
+        this.title = title;
+    }
+    public String getCategory() {
+        return category;
+    }
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    public String getDifficulty() {
+        return difficulty;
+    }
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+    public String getDescription() {
+        return description;
+    }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    public String getFlag() {
+        return flag;
+    }
+    public void setFlag(String flag) {
+        this.flag = flag;
+    }
+    public String getDockerfile() {
+
+
+AI Agent CTF 交互平台  V1.0        第 29 页  共 60 页
+----------------------------------------------------------------------
+        return dockerfile;
+    }
+    public void setDockerfile(String dockerfile) {
+        this.dockerfile = dockerfile;
+    }
+    public String getDockerCompose() {
+        return dockerCompose;
+    }
+    public void setDockerCompose(String dockerCompose) {
+        this.dockerCompose = dockerCompose;
+    }
+    public String getWriteup() {
+        return writeup;
+    }
+    public void setWriteup(String writeup) {
+        this.writeup = writeup;
+    }
+    public String getHints() {
+        return hints;
+    }
+    public void setHints(String hints) {
+        this.hints = hints;
+    }
+    public String getObjectives() {
+        return objectives;
+    }
+    public void setObjectives(String objectives) {
+        this.objectives = objectives;
+    }
+    public String getSteps() {
+        return steps;
+    }
+    public void setSteps(String steps) {
+        this.steps = steps;
+    }
+    public String getLearning() {
+        return learning;
+    }
+    public void setLearning(String learning) {
+        this.learning = learning;
+    }
+    public String getDeploymentPath() {
+        return deploymentPath;
+    }
+    public void setDeploymentPath(String deploymentPath) {
+        this.deploymentPath = deploymentPath;
+    }
+    public Integer getContainerPort() {
+        return containerPort;
+    }
+
+
+AI Agent CTF 交互平台  V1.0        第 30 页  共 60 页
+----------------------------------------------------------------------
+    public void setContainerPort(Integer containerPort) {
+        this.containerPort = containerPort;
+    }
+    public String getStatus() {
+        return status;
+    }
+    public void setStatus(String status) {
+        this.status = status;
+    }
+    public Integer getScore() {
+        return score;
+    }
+    public void setScore(Integer score) {
+        this.score = score;
+    }
+    public Integer getSolvedCount() {
+        return solvedCount;
+    }
+    public void setSolvedCount(Integer solvedCount) {
+        this.solvedCount = solvedCount;
+    }
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
+    public Date getUpdatedAt() {
+        return updatedAt;
+    }
+    public void setUpdatedAt(Date updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+}
+// ==================== 文件：src/main/java/com/gec/ai_agent_ctf/entity/SubmitRecord.java ====================
+package com.gec.ai_agent_ctf.entity;
+import java.util.Date;
+public class SubmitRecord {
+    private Long id;
+    private Long userId;
+    private Long questionId;
+    private String answer;
+    private Boolean correct;
+    private Integer score;
+    private Integer timeSpent;
+    private Date submitTime;
+    public SubmitRecord() {
+    }
+    public Long getId() {
+        return id;
+
+
+######################################################################
+#  源程序后 30 页（30 页）
+######################################################################
+
+AI Agent CTF 交互平台  V1.0        第 31 页  共 60 页
+----------------------------------------------------------------------
+        ]
+    };
+    const apiResponses = responses[apiType] || responses.chatgpt;
+    return apiResponses[Math.floor(Math.random() * apiResponses.length)];
+}
+// Code editor functions
+function initCodeEditor() {
+    const editor = document.getElementById('codeEditor');
+    if (editor) {
+        editor.addEventListener('input', function() {
+            // Add syntax highlighting or other editor features here
+            updateCodeStats();
+        });
+    }
+}
+function updateCodeStats() {
+    const editor = document.getElementById('codeEditor');
+    const code = editor.value;
+    const lines = code.split('\n').length;
+    const words = code.trim().split(/\s+/).length;
+    // Update stats display if exists
+    const statsElement = document.getElementById('codeStats');
+    if (statsElement) {
+        statsElement.textContent = `${lines} 行, ${words} 单词`;
+    }
+}
+function runCode() {
+    const code = document.getElementById('codeEditor').value;
+    const output = document.getElementById('codeOutput');
+    const language = document.getElementById('languageSelect').value;
+    if (!code.trim()) {
+        output.innerHTML = '<div class="text-red-400">$ 错误: 没有代码可以执行</div>';
+        return;
+    }
+    // Simulate code execution
+    output.innerHTML = `
+        <div class="text-yellow-400">$ 正在执行 ${language} 代码...</div>
+        <div class="text-blue-400">编译中...</div>
+    `;
+    setTimeout(() => {
+        const mockOutput = generateMockCodeOutput(code, language);
+        output.innerHTML = `
+            <div class="text-green-400">$ 代码执行完成</div>
+            <div class="text-white">${mockOutput}</div>
+        `;
+    }, 1500);
+}
+function analyzeCode() {
+    const code = document.getElementById('codeEditor').value;
+    const output = document.getElementById('codeOutput');
+
+
+AI Agent CTF 交互平台  V1.0        第 32 页  共 60 页
+----------------------------------------------------------------------
+    if (!code.trim()) {
+        output.innerHTML = '<div class="text-red-400">$ 错误: 没有代码可以分析</div>';
+        return;
+    }
+    output.innerHTML = `
+        <div class="text-yellow-400">$ AI正在分析代码...</div>
+        <div class="text-blue-400">检测潜在问题...</div>
+    `;
+    setTimeout(() => {
+        const analysis = generateMockCodeAnalysis(code);
+        output.innerHTML = `
+            <div class="text-green-400">$ AI分析完成</div>
+            <div class="text-cyan-400">代码分析报告:</div>
+            <div class="text-white">${analysis}</div>
+        `;
+    }, 2000);
+}
+function generateMockCodeOutput(code, language) {
+    const outputs = {
+        python: [
+            'Hello, World!\nChallenge completed successfully!\nFlag: CTF{python_master}'
+        ],
+        javascript: [
+            'console.log("Success!");\n// Challenge solved\n// Flag: CTF{js_ninja}'
+        ],
+        java: [
+            'System.out.println("Completed!");\n// Flag captured\n// CTF{java_expert}'
+        ],
+        c: [
+            'printf("Success!");\n// Challenge done\n// Flag: CTF{c_hacker}'
+        ],
+        cpp: [
+            'cout << "Victory!" << endl;\n// Flag acquired\n// CTF{cpp_wizard}'
+        ]
+    };
+    return outputs[language] || ['Execution completed successfully!'];
+}
+function generateMockCodeAnalysis(code) {
+    const analyses = [
+        '代码结构良好，但建议添加更多错误处理。检测到2个潜在的安全漏洞。',
+        '算法复杂度为O(n)，性能优秀。建议优化内存使用，当前存在轻微的内存泄漏。',
+        '代码可读性很好，注释清晰。建议加强输入验证，防止注入攻击。',
+        '使用了过时的库函数，建议升级到最新版本。整体逻辑正确，可以进一步优化。'
+    ];
+    return analyses[Math.floor(Math.random() * analyses.length)];
+}
+// Stats chart
+function initStatsChart() {
+    const chartElement = document.getElementById('statsChart');
+    if (!chartElement) return;
+
+
+AI Agent CTF 交互平台  V1.0        第 33 页  共 60 页
+----------------------------------------------------------------------
+    const chart = echarts.init(chartElement);
+    const option = {
+        tooltip: {
+            trigger: 'item'
+        },
+        series: [
+            {
+                name: '解题分布',
+                type: 'pie',
+                radius: '70%',
+                data: [
+                    { value: 35, name: '密码学' },
+                    { value: 28, name: 'Web安全' },
+                    { value: 22, name: '逆向工程' },
+                    { value: 15, name: '杂项' }
+                ],
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                },
+                itemStyle: {
+                    color: function(params) {
+                        const colors = ['#007aff', '#34c759', '#ff9500', '#ff2d92'];
+                        return colors[params.dataIndex];
+                    }
+                }
+            }
+        ]
+    };
+    chart.setOption(option);
+    // Make chart responsive
+    window.addEventListener('resize', function() {
+        chart.resize();
+    });
+}
+// Smooth scrolling
+function initSmoothScrolling() {
+    const links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                const offsetTop = targetElement.offsetTop - 80; // Account for fixed nav
+                window.scrollTo({
+                    top: offsetTop,
+
+
+AI Agent CTF 交互平台  V1.0        第 34 页  共 60 页
+----------------------------------------------------------------------
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+}
+// Utility functions
+function startChallenge(challengeId = null) {
+    // Show coming soon modal or redirect to challenge page
+    showModal('功能即将上线', '挑战功能正在开发中，敬请期待！');
+}
+function showAPIDemo() {
+    // Scroll to API section
+    const apiSection = document.getElementById('api');
+    if (apiSection) {
+        const offsetTop = apiSection.offsetTop - 80;
+        window.scrollTo({
+            top: offsetTop,
+            behavior: 'smooth'
+        });
+    }
+}
+function showModal(title, message) {
+    // Create modal if it doesn't exist
+    let modal = document.getElementById('modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modal';
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        modal.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 max-w-md mx-4 transform transition-all">
+                <h3 class="text-xl font-bold mb-4">${title}</h3>
+                <p class="text-gray-600 mb-6">${message}</p>
+                <button onclick="closeModal()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    确定
+                </button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    // Show modal with animation
+    modal.style.display = 'flex';
+    anime({
+        targets: modal.querySelector('div'),
+        scale: [0.8, 1],
+        opacity: [0, 1],
+        duration: 300,
+        easing: 'easeOutQuad'
+    });
+}
+
+
+AI Agent CTF 交互平台  V1.0        第 35 页  共 60 页
+----------------------------------------------------------------------
+function closeModal() {
+    const modal = document.getElementById('modal');
+    if (modal) {
+        anime({
+            targets: modal.querySelector('div'),
+            scale: [1, 0.8],
+            opacity: [1, 0],
+            duration: 200,
+            easing: 'easeInQuad',
+            complete: () => {
+                modal.style.display = 'none';
+            }
+        });
+    }
+}
+// Apple-style scroll animations
+function initScrollAnimations() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                anime({
+                    targets: entry.target,
+                    translateY: [30, 0],
+                    opacity: [0, 1],
+                    scale: [0.95, 1],
+                    duration: 800,
+                    easing: 'easeOutQuart'
+                });
+            }
+        });
+    }, observerOptions);
+    // Observe elements for animation
+    const animatedElements = document.querySelectorAll('.glass-card, .challenge-type, .api-card, .feature-card, .challenge-card');
+    animatedElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px) scale(0.95)';
+        observer.observe(el);
+    });
+}
+// Initialize scroll animations when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(initScrollAnimations, 500);
+});
+// Enhanced particle system with Apple-style effects
+function initParticleEffect() {
+    const heroSection = document.querySelector('#home');
+
+
+AI Agent CTF 交互平台  V1.0        第 36 页  共 60 页
+----------------------------------------------------------------------
+    if (!heroSection) return;
+    // Create canvas for particles
+    const canvas = document.createElement('canvas');
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.opacity = '0.2';
+    canvas.style.zIndex = '1';
+    heroSection.style.position = 'relative';
+    heroSection.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const particles = [];
+    const connections = [];
+    function resizeCanvas() {
+        canvas.width = heroSection.offsetWidth;
+        canvas.height = heroSection.offsetHeight;
+    }
+    function createParticle() {
+        return {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            size: Math.random() * 3 + 1,
+            opacity: Math.random() * 0.6 + 0.2
+        };
+    }
+    function initParticles() {
+        for (let i = 0; i < 80; i++) {
+            particles.push(createParticle());
+        }
+    }
+    function updateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Update and draw particles
+        particles.forEach((particle, i) => {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+            if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+            // Draw particle
+            ctx.beginPath();
+            ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(0, 122, 255, ${particle.opacity})`;
+            ctx.fill();
+            // Draw connections
+            particles.forEach((otherParticle, j) => {
+
+
+AI Agent CTF 交互平台  V1.0        第 37 页  共 60 页
+----------------------------------------------------------------------
+                if (i !== j) {
+                    const dx = particle.x - otherParticle.x;
+                    const dy = particle.y - otherParticle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(particle.x, particle.y);
+                        ctx.lineTo(otherParticle.x, otherParticle.y);
+                        ctx.strokeStyle = `rgba(0, 122, 255, ${0.1 * (1 - distance / 100)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            });
+        });
+        requestAnimationFrame(updateParticles);
+    }
+    resizeCanvas();
+    initParticles();
+    updateParticles();
+    window.addEventListener('resize', resizeCanvas);
+}
+// Initialize particle effect
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(initParticl
+// ==================== 文件：手工开发代码/04-前端-静态HTML-Apple风格/profile.html ====================
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - AI Agent CTF平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f5f5f7;
+            --primary-text: #1d1d1f;
+            --secondary-text: #6e6e73;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --accent-red: #ff3b30;
+            --accent-purple: #af52de;
+            --border-color: #d2d2d7;
+        }
+        * {
+
+
+AI Agent CTF 交互平台  V1.0        第 38 页  共 60 页
+----------------------------------------------------------------------
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--secondary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .apple-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+        }
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 52px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+        .nav-logo i {
+            margin-right: 8px;
+            color: var(--accent-blue);
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .nav-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+
+
+AI Agent CTF 交互平台  V1.0        第 39 页  共 60 页
+----------------------------------------------------------------------
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-decoration: none;
+        }
+        .nav-btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+        }
+        .nav-btn-outline:hover {
+            background: var(--secondary-bg);
+        }
+        .nav-btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+        .nav-btn-primary:hover {
+            background: #0066d6;
+        }
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 72px 20px 40px;
+        }
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+
+AI Agent CTF 交互平台  V1.0        第 40 页  共 60 页
+----------------------------------------------------------------------
+        .profile-info {
+            flex: 1;
+        }
+        .profile-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 4px;
+        }
+        .profile-role {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+        }
+        .profile-stat {
+            display: flex;
+            flex-direction: column;
+        }
+        .profile-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+        .profile-stat-label {
+            font-size: 13px;
+            color: var(--secondary-text);
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .content-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+
+
+AI Agent CTF 交互平台  V1.0        第 41 页  共 60 页
+----------------------------------------------------------------------
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title i {
+            color: var(--accent-blue);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table th {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+        }
+        .data-table td {
+            font-size: 14px;
+            color: var(--primary-text);
+        }
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-success {
+            background: rgba(52, 199, 89, 0.1);
+            color: var(--accent-green);
+
+
+AI Agent CTF 交互平台  V1.0        第 42 页  共 60 页
+----------------------------------------------------------------------
+        }
+        .badge-danger {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--accent-red);
+        }
+        .badge-warning {
+            background: rgba(255, 149, 0, 0.1);
+            color: var(--accent-orange);
+        }
+        .badge-info {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+        }
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: var(--secondary-bg);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-box-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+        .stat-box-value.green { color: var(--accent-green); }
+        .stat-box-value.orange { color: var(--accent-orange); }
+        .stat-box-value.purple { color: var(--accent-purple); }
+        .stat-box-label {
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+        .chart-container {
+            width: 100%;
+            height: 300px;
+        }
+        .chart-container-small {
+            height: 250px;
+        }
+        .recommend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+
+AI Agent CTF 交互平台  V1.0        第 43 页  共 60 页
+----------------------------------------------------------------------
+        .recommend-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--secondary-bg);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        .recommend-item:hover {
+            background: #e8e8ed;
+        }
+        .recommend-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .recommend-icon.web { background: linear-gradient(135deg, #007aff, #5856d6); color: white; }
+        .recommend-icon.crypto { background: linear-gradient(135deg, #ff9500, #ff3b30); color: white; }
+        .recommend-icon.reverse { background: linear-gradient(135deg, #34c759, #30d158); color: white; }
+        .recommend-icon.misc { background: linear-gradient(135deg, #af52de, #ff2d92); color: white; }
+        .recommend-info {
+            flex: 1;
+        }
+        .recommend-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 4px;
+        }
+        .recommend-desc {
+            font-size: 13px;
+            color: var(--secondary-text);
+            margin-bottom: 6px;
+        }
+        .recommend-progress {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .recommend-progress-bar {
+            height: 100%;
+            background: var(--accent-red);
+            border-radius: 3px;
+
+
+AI Agent CTF 交互平台  V1.0        第 44 页  共 60 页
+----------------------------------------------------------------------
+            transition: width 0.5s ease;
+        }
+        .recommend-action {
+            padding: 8px 16px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .recommend-action:hover {
+            background: #0066d6;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px 4px 6px;
+            background: var(--secondary-bg);
+            border-radius: 20px;
+        }
+        .nav-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .nav-username {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text);
+        }
+        .rec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+
+AI Agent CTF 交互平台  V1.0        第 45 页  共 60 页
+----------------------------------------------------------------------
+        .rec-card {
+            background: var(--secondary-bg);
+            border-radius: 14px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .rec-card:hover {
+            background: #e8e8ed;
+            transform: translateY(-2px);
+        }
+        .rec-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .rec-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-text);
+            flex: 1;
+            margin-right: 12px;
+        }
+        .rec-score {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+        .rec-score small {
+            font-size: 11px;
+            color: var(--secondary-text);
+            font-weight: 400;
+        }
+        .rec-badges {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .rec-desc {
+            font-size: 13px;
+            color: var(--secondary-text);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+
+
+AI Agent CTF 交互平台  V1.0        第 46 页  共 60 页
+----------------------------------------------------------------------
+        }
+        .rec-reason {
+            background: rgba(0, 122, 255, 0.06);
+            border-left: 3px solid var(--accent-blue);
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--primary-text);
+            margin-bottom: 12px;
+            border-radius: 0 8px 8px 0;
+        }
+        .rec-reason i {
+            color: var(--accent-orange);
+            margin-right: 6px;
+        }
+        .rec-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+        .rec-meta {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+        .rec-meta i {
+            margin-right: 4px;
+        }
+        .rec-action {
+            padding: 8px 18px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .rec-action:hover {
+            background: #0066d6;
+        }
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+
+
+AI Agent CTF 交互平台  V1.0        第 47 页  共 60 页
+----------------------------------------------------------------------
+            }
+            .profile-stats {
+                justify-content: center;
+            }
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .profile-stats {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            .rec-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-username {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="apple-nav">
+        <div class="nav-content">
+            <a href="index.html" class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                AI Agent CTF平台
+            </a>
+            <div class="nav-right">
+                <a href="competition.html" class="nav-btn nav-btn-outline">
+                    <i class="fas fa-graduation-cap"></i>
+                    练习中心
+                </a>
+                <div class="nav-user">
+                    <span class="nav-avatar" id="navAvatar">U</span>
+                    <span class="nav-username" id="navUsername">用户</span>
+                </div>
+                <button class="nav-btn nav-btn-outline" onclick="Auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    退出
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="main-container">
+        <div class="profile-header">
+
+
+AI Agent CTF 交互平台  V1.0        第 48 页  共 60 页
+----------------------------------------------------------------------
+            <div class="profile-avatar" id="profileAvatar">U</div>
+            <div class="profile-info">
+                <h1 class="profile-name" id="profileName">用户</h1>
+                <span class="profile-role" id="profileRole">普通用户</span>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="totalScore">0</span>
+                        <span class="profile-stat-label">总积分</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="totalSolved">0</span>
+                        <span class="profile-stat-label">解题数</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="totalAttempts">0</span>
+                        <span class="profile-stat-label">提交次数</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="userRank">-</span>
+                        <span class="profile-stat-label">排名</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-grid">
+            <div class="content-card full-width">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-magic"></i>
+                        为你推荐
+                        <span style="font-size: 12px; color: var(--secondary-text); font-weight: 400; margin-left: 8px;">
+                            基于相似用户的协同过滤算法
+                        </span>
+                    </h2>
+                    <button class="nav-btn nav-btn-outline" onclick="loadRecommendations()" style="font-size: 13px;">
+                        <i class="fas fa-sync-alt"></i>
+                        换一批
+                    </button>
+                </div>
+                <div class="rec-grid" id="recommendQuestions">
+                    <div style="text-align: center; padding: 40px; color: var(--secondary-text); grid-column: 1 / -1;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 12px;"></i>
+                        <p>正在分析你的解题风格，生成个性化推荐...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-pie"></i>
+
+
+AI Agent CTF 交互平台  V1.0        第 49 页  共 60 页
+----------------------------------------------------------------------
+                        成绩统计
+                    </h2>
+                </div>
+                <div class="stats-overview">
+                    <div class="stat-box">
+                        <div class="stat-box-value" id="totalQuestions">0</div>
+                        <div class="stat-box-label">总答题数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value green" id="correctCount">0</div>
+                        <div class="stat-box-label">正确数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value orange" id="accuracyRate">0%</div>
+                        <div class="stat-box-label">正确率</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value purple" id="avgTime">0s</div>
+                        <div class="stat-box-label">平均用时</div>
+                    </div>
+                </div>
+                <div id="pieChart" class="chart-container"></div>
+            </div>
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-radar"></i>
+                        能力图谱
+                    </h2>
+                </div>
+                <div id="radarChart" class="chart-container"></div>
+            </div>
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-history"></i>
+                        练习记录
+                    </h2>
+                </div>
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>题目</th>
+                                <th>题型</th>
+                                <th>难度</th>
+                                <th>得分</th>
+                                <th>结果</th>
+                                <th>时间</th>
+                            </tr>
+
+
+AI Agent CTF 交互平台  V1.0        第 50 页  共 60 页
+----------------------------------------------------------------------
+                        </thead>
+                        <tbody id="submitTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--secondary-text);">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        各题型统计
+                    </h2>
+                </div>
+                <div id="barChart" class="chart-container chart-container-small"></div>
+            </div>
+            <div class="content-card full-width">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-lightbulb"></i>
+                        薄弱题型推荐
+                    </h2>
+                </div>
+                <div class="recommend-list" id="recommendList">
+                    <div style="text-align: center; padding: 40px; color: var(--secondary-text);">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 12px;"></i>
+                        <p>正在分析薄弱题型...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentUser = null;
+        let pieChart = null;
+        let radarChart = null;
+        let barChart = null;
+        function initPage() {
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = Auth.getUser();
+            // 校验 JWT token 是否有效（真正携带 Authorization 头请求后端）
+            Auth.validateToken().then(function(valid) {
+                if (!valid) {
+                    Auth.logout(false); // token 无效或过期，强制重新登录
+                }
+
+
+AI Agent CTF 交互平台  V1.0        第 51 页  共 60 页
+----------------------------------------------------------------------
+            });
+            document.getElementById('profileAvatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = currentUser.username || '用户';
+            document.getElementById('profileRole').textContent = getRoleName(currentUser.role);
+            document.getElementById('navAvatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+            document.getElementById('navUsername').textContent = currentUser.username || '用户';
+            loadUserStats();
+            loadSubmitRecords();
+            loadAbilityData();
+            loadRecommendations();
+            initCharts();
+        }
+        function getRoleName(role) {
+            const roles = {
+                'admin': '管理员',
+                'teacher': '教师',
+                'student': '学生',
+                'enterprise': '企业用户',
+                'user': '普通用户'
+            };
+            return roles[role] || '普通用户';
+        }
+        function loadUserStats() {
+            if (!currentUser || !currentUser.id) return;
+            Auth.authFetch(`${API_BASE}/api/user/stats/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        const stats = data.data;
+                        document.getElementById('totalScore').textContent = stats.totalScore || 0;
+                        document.getElementById('totalSolved').textContent = stats.solvedCount || 0;
+                        document.getElementById('totalAttempts').textContent = stats.totalAttempts || 0;
+                        document.getElementById('userRank').textContent = stats.rank || '-';
+                        document.getElementById('totalQuestions').textContent = stats.totalQuestions || 0;
+                        document.getElementById('correctCount').textContent = stats.correctCount || 0;
+                        document.getElementById('accuracyRate').textContent = (stats.accuracyRate || 0) + '%';
+                        document.getElementById('avgTime').textContent = (stats.avgTime || 0) + 's';
+                    } else {
+                        loadMockStats();
+                    }
+                })
+                .catch(() => {
+                    loadMockStats();
+                });
+        }
+        function loadMockStats() {
+            document.getElementById('totalScore').textContent = '1,250';
+            document.getElementById('totalSolved').textContent = '15';
+            document.getElementById('totalAttempts').textContent = '42';
+            document.getElementById('userRank').textContent = '128';
+
+
+AI Agent CTF 交互平台  V1.0        第 52 页  共 60 页
+----------------------------------------------------------------------
+            document.getElementById('totalQuestions').textContent = '42';
+            document.getElementById('correctCount').textContent = '15';
+            document.getElementById('accuracyRate').textContent = '35.7%';
+            document.getElementById('avgTime').textContent = '186s';
+        }
+        function loadSubmitRecords() {
+            if (!currentUser || !currentUser.id) return;
+            Auth.authFetch(`${API_BASE}/api/user/records/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        renderSubmitTable(data.data);
+                    } else {
+                        renderMockSubmitTable();
+                    }
+                })
+                .catch(() => {
+                    renderMockSubmitTable();
+                });
+        }
+        function renderSubmitTable(records) {
+            const tbody = document.getElementById('submitTableBody');
+            if (!records || records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--secondary-text);">暂无提交记录</td></tr>';
+                return;
+            }
+            tbody.innerHTML = records.map(r => `
+                <tr>
+                    <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.title || '题目' + r.questionId}</td>
+                    <td><span class="badge badge-info">${r.category || '-'}</span></td>
+                    <td><span class="badge ${getDifficultyBadge(r.difficulty)}">${r.difficulty || '-'}</span></td>
+                    <td>${r.score || 0}</td>
+                    <td><span class="badge ${r.correct ? 'badge-success' : 'badge-danger'}">${r.correct ? '正确' : '错误'}</span></td>
+                    <td>${formatTime(r.submitTime)}</td>
+                </tr>
+            `).join('');
+        }
+        function renderMockSubmitTable() {
+            const records = [
+                { questionId: 1, title: 'SQL注入-登录绕过', category: 'Web', difficulty: '简单', score: 100, correct: true, submitTime: Date.now() - 3600000 },
+                { questionId: 2, title: 'XSS跨站脚本攻击', category: 'Web', difficulty: '中等', score: 0, correct: false, submitTime: Date.now() - 7200000 },
+                { questionId: 3, title: '凯撒密码解密', category: 'Crypto', difficulty: '简单', score: 100, correct: true, submitTime: Date.now() - 10800000 },
+                { questionId: 5, title: '逆向分析-简单程序', category: 'Reverse', difficulty: '中等', score: 0, correct: false, submitTime: Date.now() - 14400000 },
+                { questionId: 8, title: '流量分析-黑客攻击', category: 'Misc', difficulty: '中等', score: 200, correct: true, submitTime: Date.now() - 18000000 }
+            ];
+            renderSubmitTable(records);
+        }
+        function getDifficultyBadge(difficulty) {
+            const map = {
+                '简单': 'badge-success',
+
+
+AI Agent CTF 交互平台  V1.0        第 53 页  共 60 页
+----------------------------------------------------------------------
+                '中等': 'badge-warning',
+                '困难': 'badge-danger',
+                '专家': 'badge-info'
+            };
+            return map[difficulty] || 'badge-info';
+        }
+        function formatTime(timestamp) {
+            if (!timestamp) return '-';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            return date.toLocaleDateString();
+        }
+        function loadAbilityData() {
+            if (!currentUser || !currentUser.id) return;
+            Auth.authFetch(`${API_BASE}/api/user/ability/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        renderAbilityCharts(data.data);
+                        renderRecommendList(data.data);
+                    } else {
+                        loadMockAbilityData();
+                    }
+                })
+                .catch(() => {
+                    loadMockAbilityData();
+                });
+        }
+        function loadMockAbilityData() {
+            const mockData = {
+                categoryStats: [
+                    { category: 'Web', total: 15, correct: 8, score: 650, accuracy: 53 },
+                    { category: 'Crypto', total: 12, correct: 6, score: 480, accuracy: 50 },
+                    { category: 'Reverse', total: 8, correct: 1, score: 120, accuracy: 12 },
+                    { category: 'Misc', total: 7, correct: 0, score: 0, accuracy: 0 }
+                ],
+                weakCategories: ['Reverse', 'Misc'],
+                recommendScore: { 'Web': 65, 'Crypto': 55, 'Reverse': 25, 'Misc': 15 }
+            };
+            renderAbilityCharts(mockData);
+            renderRecommendList(mockData);
+        }
+        function renderAbilityCharts(data) {
+            if (!data || !data.categoryStats) return;
+            if (pieChart) {
+                pieChart.setOption({
+
+
+AI Agent CTF 交互平台  V1.0        第 54 页  共 60 页
+----------------------------------------------------------------------
+                    series: [{
+                        data: data.categoryStats.map(s => ({
+                            name: s.category,
+                            value: s.score,
+                            itemStyle: getCategoryColor(s.category)
+                        }))
+                    }]
+                });
+            }
+            if (radarChart) {
+                const categories = data.categoryStats.map(s => s.category);
+                const scores = data.recommendScore || {};
+                radarChart.setOption({
+                    series: [{
+                        data: [{
+                            value: categories.map(c => scores[c] || 0),
+                            name: '能力得分'
+                        }]
+                    }],
+                    radar: {
+                        indicator: categories.map(c => ({
+                            name: c,
+                            max: 100
+                        }))
+                    }
+                });
+            }
+            if (barChart) {
+                barChart.setOption({
+                    series: [{
+                        data: data.categoryStats.map(s => ({
+                            name: s.category,
+                            value: s.accuracy,
+                            itemStyle: getCategoryColor(s.category)
+                        }))
+                    }]
+                });
+            }
+        }
+        function renderRecommendList(data) {
+            const container = document.getElementById('recommendList');
+            if (!data || !data.categoryStats) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--secondary-text);">暂无推荐</div>';
+                return;
+            }
+            const weakCategories = data.categoryStats
+                .filter(s => s.accuracy < 50)
+                .sort((a, b) => a.accuracy - b.accuracy);
+            if (weakCategories.length === 0) {
+                container.innerHTML = `
+
+
+AI Agent CTF 交互平台  V1.0        第 55 页  共 60 页
+----------------------------------------------------------------------
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-check-circle" style="font-size: 48px; color: var(--accent-green); margin-bottom: 16px;"></i>
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">表现优秀！</h3>
+                        <p style="color: var(--secondary-text);">您在所有题型上都表现良好，继续保持！</p>
+                    </div>
+                `;
+                return;
+            }
+            const categoryIcons = {
+                'Web': 'fa-globe',
+                'Crypto': 'fa-lock',
+                'Reverse': 'fa-cogs',
+                'Misc': 'fa-puzzle-piece'
+            };
+            const categoryNames = {
+                'Web': 'Web安全',
+                'Crypto': '密码学',
+                'Reverse': '逆向工程',
+                'Misc': '杂项'
+            };
+            const suggestions = {
+                'Web': '建议多练习SQL注入、XSS、文件上传等常见漏洞类型',
+                'Crypto': '建议掌握凯撒密码、Base64、RSA等加密算法的原理',
+                'Reverse': '建议学习汇编语言和程序调试技术',
+                'Misc': '建议多了解流量分析、隐写术等内容'
+            };
+            container.innerHTML = weakCategories.slice(0, 4).map(s => `
+                <div class="recommend-item">
+                    <div class="recommend-icon ${s.category.toLowerCase()}">
+                        <i class="fas ${categoryIcons[s.category] || 'fa-question'}"></i>
+                    </div>
+                    <div class="recommend-info">
+                        <div class="recommend-title">${categoryNames[s.category] || s.category}</div>
+                        <div class="recommend-desc">${suggestions[s.category] || '需要加强练习'}</div>
+                        <div class="recommend-progress">
+                            <div class="recommend-progress-bar" style="width: ${s.accuracy}%;"></div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--secondary-text); margin-top: 4px;">正确率: ${s.accuracy}%</div>
+                    </div>
+                    <button class="recommend-action" onclick="goToPractice('${s.category}')">
+                        去练习
+                    </button>
+                </div>
+            `).join('');
+        }
+        function getCategoryColor(category) {
+            const colors = {
+                'Web': { color: '#007aff' },
+                'Crypto': { color: '#ff9500' },
+                'Reverse': { color: '#34c759' },
+
+
+AI Agent CTF 交互平台  V1.0        第 56 页  共 60 页
+----------------------------------------------------------------------
+                'Misc': { color: '#af52de' }
+            };
+            return colors[category] || { color: '#6e6e73' };
+        }
+        function initCharts() {
+            pieChart = echarts.init(document.getElementById('pieChart'));
+            radarChart = echarts.init(document.getElementById('radarChart'));
+            barChart = echarts.init(document.getElementById('barChart'));
+            const pieOption = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c}分 ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    right: '5%',
+                    top: 'center',
+                    textStyle: {
+                        fontSize: 13
+                    }
+                },
+                series: [{
+                    name: '得分分布',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['35%', '50%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 8,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: false
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: 14,
+                            fontWeight: 'bold'
+                        }
+                    },
+                    data: [
+                        { value: 650, name: 'Web安全', itemStyle: { color: '#007aff' } },
+                        { value: 480, name: '密码学', itemStyle: { color: '#ff9500' } },
+                        { value: 120, name: '逆向工程', itemStyle: { color: '#34c759' } },
+                        { value: 0, name: '杂项', itemStyle: { color: '#af52de' } }
+                    ]
+                }]
+            };
+
+
+AI Agent CTF 交互平台  V1.0        第 57 页  共 60 页
+----------------------------------------------------------------------
+            const radarOption = {
+                tooltip: {},
+                radar: {
+                    indicator: [
+                        { name: 'Web安全', max: 100 },
+                        { name: '密码学', max: 100 },
+                        { name: '逆向工程', max: 100 },
+                        { name: '杂项', max: 100 }
+                    ],
+                    shape: 'polygon',
+                    splitNumber: 4,
+                    axisName: {
+                        color: '#6e6e73',
+                        fontSize: 12
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#d2d2d7'
+                        }
+                    },
+                    splitArea: {
+                        show: false
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#d2d2d7'
+                        }
+                    }
+                },
+                series: [{
+                    type: 'radar',
+                    data: [{
+                        value: [65, 55, 25, 15],
+                        name: '能力得分',
+                        areaStyle: {
+                            color: 'rgba(0, 122, 255, 0.2)'
+                        },
+                        lineStyle: {
+                            color: '#007aff',
+                            width: 2
+                        },
+                        itemStyle: {
+                            color: '#007aff'
+                        }
+                    }]
+                }]
+            };
+            const barOption = {
+                tooltip: {
+                    trigger: 'axis',
+
+
+AI Agent CTF 交互平台  V1.0        第 58 页  共 60 页
+----------------------------------------------------------------------
+                    axisPointer: {
+                        type: 'shadow'
+                    },
+                    formatter: '{b}: {c}%'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    top: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Web安全', '密码学', '逆向工程', '杂项'],
+                    axisLabel: {
+                        color: '#6e6e73',
+                        fontSize: 12
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#d2d2d7'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    max: 100,
+                    axisLabel: {
+                        color: '#6e6e73',
+                        fontSize: 12,
+                        formatter: '{value}%'
+                    },
+                    axisLine: {
+                        show: false
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#f5f5f7'
+                        }
+                    }
+                },
+                series: [{
+                    name: '正确率',
+                    type: 'bar',
+                    barWidth: '50%',
+                    data: [
+                        { value: 53, itemStyle: { color: '#007aff' } },
+                        { value: 50, itemStyle: { color: '#ff9500' } },
+                        { value: 12, itemStyle: { color: '#34c759' } },
+
+
+AI Agent CTF 交互平台  V1.0        第 59 页  共 60 页
+----------------------------------------------------------------------
+                        { value: 0, itemStyle: { color: '#af52de' } }
+                    ],
+                    itemStyle: {
+                        borderRadius: [8, 8, 0, 0]
+                    }
+                }]
+            };
+            pieChart.setOption(pieOption);
+            radarChart.setOption(radarOption);
+            barChart.setOption(barOption);
+            window.addEventListener('resize', function() {
+                pieChart.resize();
+                radarChart.resize();
+                barChart.resize();
+            });
+        }
+        function goToPractice(category) {
+            window.location.href = `competition.html?category=${category}`;
+        }
+        // ==================== 为你推荐（协同过滤） ====================
+        function loadRecommendations() {
+            const userId = currentUser ? currentUser.id : Auth.getUserId();
+            const container = document.getElementById('recommendQuestions');
+            if (!userId) {
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--secondary-text);grid-column:1/-1;">请先登录</div>';
+                return;
+            }
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--secondary-text);grid-column:1/-1;"><i class="fas fa-spinner fa-spin" style="font-size:24px;margin-bottom:12px;"></i><p>正在分析你的解题风格...</p></div>';
+            Auth.authFetch(`${API_BASE}/api/recommend/questions?userId=${userId}&limit=10&topKSimilarUsers=5`)
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    if (data && data.code === 200 && data.data && data.data.length > 0) {
+                        renderRecommendQuestions(data.data);
+                    } else {
+                        renderRecommendEmpty();
+                    }
+                })
+                .catch(function() {
+                    renderRecommendEmpty();
+                });
+        }
+        function renderRecommendQuestions(list) {
+            const container = document.getElementById('recommendQuestions');
+            container.innerHTML = list.map(function(r) {
+                const cat = normalizeCategory(r.category);
+                const diff = normalizeDifficulty(r.difficulty);
+                return `
+                    <div class="rec-card">
+                        <div class="rec-card-top">
+                            <div class="rec-title">${r.title || '未命名题目'}</div>
+
+
+AI Agent CTF 交互平台  V1.0        第 60 页  共 60 页
+----------------------------------------------------------------------
+                            <div class="rec-score">${r.recommendScore != null ? r.recommendScore : 0}<small> 推荐分</small></div>
+                        </div>
+                        <div class="rec-badges">
+                            <span class="badge badge-info">${cat}</span>
+                            <span class="badge ${getDifficultyBadge(diff)}">${diff}</span>
+                            <span class="badge badge-success">${r.score || 0} 分</span>
+                        </div>
+                        ${r.description ? `<div class="rec-desc">${r.description}</div>` : ''}
+                        ${r.reason ? `<div class="rec-reason"><i class="fas fa-lightbulb"></i>${r.reason}</div>` : ''}
+                        <div class="rec-footer">
+                            <div class="rec-meta">
+                                <span><i class="fas fa-users"></i>${r.similarUsersCount || 0} 位相似用户</span>
+                                <span><i class="fas fa-clock"></i>约 ${r.estimatedTime || 0} 分钟</span>
+                            </div>
+                            <button class="rec-action" onclick="goToChallenge(${r.questionId})">去挑战</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function renderRecommendEmpty() {
+            const container = document.getElementById('recommendQuestions');
+            container.innerHTML = `
+                <div style="text-align:center;padding:40px;color:var(--secondary-text);grid-column:1/-1;">
+                    <i class="fas fa-inbox" style="font-size:40px;margin-bottom:12px;color:#d2d2d7;"></i>
+                    <p>暂无个性化推荐，完成更多题目后即可获得「与你解题风格相似的人」的推荐。</p>
+                </div>
+            `;
+        }
+        function normalizeCategory(c) {
+            const map = {
+                'web': 'Web安全', 'crypto': '密码学', 'reverse': '逆向工程', 'misc': '杂项',
+                'web安全': 'Web安全', '密码学': '密码学', '逆向工程': '逆向工程', '杂项': '杂项'
+            };
+            return map[(c || '').toLowerCase()] || c || '其他';
+        }
+        function normalizeDifficulty(d) {
+            const map = { 'easy': '简单', 'medium': '中等', 'hard': '困难', 'expert': '专家' };
+            return map[(d || '').toLowerCase()] || d || '中等';
+        }
+        function goToChallenge(questionId) {
+            window.location.href = 'challenges.html?questionId=' + questionId;
+        }
+        function logout() {
+            Auth.logout();
+        }
+        initPage();
+    </script>
+</body>
+</html>
+
+

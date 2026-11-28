@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF练习 - AI Agent CTF平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f5f5f7;
+            --primary-text: #1d1d1f;
+            --secondary-text: #6e6e73;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --accent-red: #ff3b30;
+            --accent-purple: #af52de;
+            --border-color: #d2d2d7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--secondary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .apple-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 52px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+
+        .nav-logo i {
+            margin-right: 8px;
+            color: var(--accent-blue);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-user:hover {
+            background: #e8e8ed;
+        }
+
+        .nav-user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .nav-user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .nav-btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+        }
+
+        .nav-btn-outline:hover {
+            background: var(--secondary-bg);
+        }
+
+        .nav-btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .nav-btn-primary:hover {
+            background: #0066d6;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 76px 20px 40px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.blue { background: rgba(0, 122, 255, 0.1); color: var(--accent-blue); }
+        .stat-icon.green { background: rgba(52, 199, 89, 0.1); color: var(--accent-green); }
+        .stat-icon.orange { background: rgba(255, 149, 0, 0.1); color: var(--accent-orange); }
+        .stat-icon.purple { background: rgba(175, 82, 222, 0.1); color: var(--accent-purple); }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .filter-select {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .challenge-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .challenge-header {
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .challenge-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .challenge-icon.web { background: linear-gradient(135deg, #007aff, #5856d6); }
+        .challenge-icon.crypto { background: linear-gradient(135deg, #ff9500, #ff3b30); }
+        .challenge-icon.reverse { background: linear-gradient(135deg, #34c759, #30d158); }
+        .challenge-icon.misc { background: linear-gradient(135deg, #af52de, #ff2d92); }
+
+        .challenge-difficulty {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .challenge-difficulty.easy { background: rgba(52, 199, 89, 0.1); color: var(--accent-green); }
+        .challenge-difficulty.medium { background: rgba(255, 149, 0, 0.1); color: var(--accent-orange); }
+        .challenge-difficulty.hard { background: rgba(255, 59, 48, 0.1); color: var(--accent-red); }
+        .challenge-difficulty.expert { background: rgba(175, 82, 222, 0.1); color: var(--accent-purple); }
+
+        .challenge-body {
+            padding: 0 16px 16px;
+        }
+
+        .challenge-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .challenge-desc {
+            font-size: 13px;
+            color: var(--secondary-text);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .challenge-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .challenge-tag {
+            padding: 3px 8px;
+            background: var(--secondary-bg);
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+
+        .challenge-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .challenge-points {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-orange);
+        }
+
+        .challenge-action {
+            padding: 6px 16px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .challenge-action:hover {
+            background: #0066d6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 16px;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .stats-bar {
+                flex-direction: column;
+            }
+            .filter-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="apple-nav">
+        <div class="nav-content">
+            <a href="index.html" class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                AI Agent CTF平台
+            </a>
+            <div class="nav-right">
+                <a href="profile.html" class="nav-user" id="navUser">
+                    <div class="nav-user-avatar" id="navAvatar">U</div>
+                    <span class="nav-user-name" id="navUsername">用户</span>
+                </a>
+                <a href="competition.html" class="nav-btn nav-btn-primary">练习中心</a>
+                <button class="nav-btn nav-btn-outline" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    退出
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">CTF练习中心</h1>
+            <p class="page-subtitle">选择题目开始挑战，提升网络安全技能</p>
+        </div>
+
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-item">
+                <div class="stat-icon blue">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalQuestions">0</span>
+                    <span class="stat-label">题目总数</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="solvedCount">0</span>
+                    <span class="stat-label">已解决</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon orange">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalScore">0</span>
+                    <span class="stat-label">总积分</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon purple">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="rank">-</span>
+                    <span class="stat-label">排名</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">题型:</span>
+                <select class="filter-select" id="filterCategory" onchange="filterChallenges()">
+                    <option value="all">全部</option>
+                    <option value="Web">Web安全</option>
+                    <option value="Crypto">密码学</option>
+                    <option value="Reverse">逆向工程</option>
+                    <option value="Misc">杂项</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">难度:</span>
+                <select class="filter-select" id="filterDifficulty" onchange="filterChallenges()">
+                    <option value="all">全部</option>
+                    <option value="简单">简单</option>
+                    <option value="中等">中等</option>
+                    <option value="困难">困难</option>
+                    <option value="专家">专家</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">状态:</span>
+                <select class="filter-select" id="filterStatus" onchange="filterChallenges()">
+                    <option value="all">全部</option>
+                    <option value="unsolved">未解决</option>
+                    <option value="solved">已解决</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="challenges-grid" id="challengesGrid">
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let allChallenges = [];
+        let userStats = { totalScore: 0, solvedIds: [] };
+
+        function initPage() {
+            const userData = localStorage.getItem('currentUser');
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userData);
+            document.getElementById('navUsername').textContent = currentUser.username || '用户';
+            document.getElementById('navAvatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+
+            loadChallenges();
+            loadUserStats();
+        }
+
+        function loadChallenges() {
+            fetch('http://localhost:8080/api/ctf/questions')
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        allChallenges = data.data || [];
+                    } else {
+                        loadMockChallenges();
+                    }
+                    renderChallenges(allChallenges);
+                    document.getElementById('totalQuestions').textContent = allChallenges.length;
+                })
+                .catch(() => {
+                    loadMockChallenges();
+                    renderChallenges(allChallenges);
+                    document.getElementById('totalQuestions').textContent = allChallenges.length;
+                });
+        }
+
+        function loadMockChallenges() {
+            allChallenges = [
+                { id: 1, title: 'SQL注入-登录绕过', category: 'Web', difficulty: '简单', score: 100, description: '某网站登录页面存在SQL注入漏洞，请利用漏洞以管理员身份登录获取flag。', solved: false },
+                { id: 2, title: 'XSS跨站脚本攻击', category: 'Web', difficulty: '中等', score: 200, description: '在某评论系统中存在存储型XSS漏洞，请获取管理员Cookie。', solved: false },
+                { id: 3, title: '凯撒密码解密', category: 'Crypto', difficulty: '简单', score: 100, description: '密文：VHFUHWIODJ，偏移量为3位，请解密获得flag。', solved: false },
+                { id: 4, title: 'Base64编码解码', category: 'Crypto', difficulty: '简单', score: 100, description: '解码以下Base64字符串：RkxBR3tiYXNlNjRfdGVzdH0=', solved: false },
+                { id: 5, title: '逆向分析-简单程序', category: 'Reverse', difficulty: '中等', score: 200, description: '分析给定程序，找出验证flag的逻辑。', solved: false },
+                { id: 6, title: '文件上传漏洞利用', category: 'Web', difficulty: '困难', score: 300, description: '某上传系统未进行严格过滤，需要绕过限制上传webshell。', solved: false },
+                { id: 7, title: 'RSA加密攻击', category: 'Crypto', difficulty: '困难', score: 300, description: '给定RSA公钥和密文，请解出明文。', solved: false },
+                { id: 8, title: '流量分析-黑客攻击', category: 'Misc', difficulty: '中等', score: 200, description: '分析网络流量包，找出黑客窃取的数据。', solved: false },
+                { id: 9, title: '社会工程学攻击', category: 'Misc', difficulty: '简单', score: 100, description: '根据提示信息找到隐藏的密码。', solved: false },
+                { id: 10, title: '栈溢出漏洞利用', category: 'Reverse', difficulty: '专家', score: 400, description: '分析存在栈溢出的程序，获取shell权限。', solved: false }
+            ];
+        }
+
+        function loadUserStats() {
+            if (!currentUser || !currentUser.id) {
+                document.getElementById('solvedCount').textContent = '0';
+                document.getElementById('totalScore').textContent = '0';
+                return;
+            }
+
+            fetch(`http://localhost:8080/api/user/stats/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        userStats = data.data || { totalScore: 0, solvedIds: [] };
+                        document.getElementById('solvedCount').textContent = userStats.solvedCount || 0;
+                        document.getElementById('totalScore').textContent = userStats.totalScore || 0;
+                        document.getElementById('rank').textContent = userStats.rank || '-';
+                        if (userStats.solvedIds) {
+                            allChallenges.forEach(c => {
+                                c.solved = userStats.solvedIds.includes(c.id);
+                            });
+                            renderChallenges(allChallenges);
+                        }
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('solvedCount').textContent = '0';
+                    document.getElementById('totalScore').textContent = '0';
+                });
+        }
+
+        function filterChallenges() {
+            const category = document.getElementById('filterCategory').value;
+            const difficulty = document.getElementById('filterDifficulty').value;
+            const status = document.getElementById('filterStatus').value;
+
+            let filtered = allChallenges;
+
+            if (category !== 'all') {
+                filtered = filtered.filter(c => c.category === category);
+            }
+            if (difficulty !== 'all') {
+                filtered = filtered.filter(c => c.difficulty === difficulty);
+            }
+            if (status === 'solved') {
+                filtered = filtered.filter(c => c.solved);
+            } else if (status === 'unsolved') {
+                filtered = filtered.filter(c => !c.solved);
+            }
+
+            renderChallenges(filtered);
+        }
+
+        function renderChallenges(challenges) {
+            const grid = document.getElementById('challengesGrid');
+
+            if (!challenges || challenges.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-inbox"></i>
+                        <h3>暂无题目</h3>
+                        <p>当前筛选条件下没有可用的题目</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryIcons = {
+                'Web': 'fa-globe',
+                'Crypto': 'fa-lock',
+                'Reverse': 'fa-cogs',
+                'Misc': 'fa-puzzle-piece'
+            };
+
+            const difficultyClass = {
+                '简单': 'easy',
+                '中等': 'medium',
+                '困难': 'hard',
+                '专家': 'expert'
+            };
+
+            grid.innerHTML = challenges.map(c => `
+                <div class="challenge-card" onclick="startChallenge(${c.id})">
+                    <div class="challenge-header">
+                        <div class="challenge-icon ${c.category.toLowerCase()}">
+                            <i class="fas ${categoryIcons[c.category] || 'fa-question'}"></i>
+                        </div>
+                        <span class="challenge-difficulty ${difficultyClass[c.difficulty] || 'easy'}">${c.difficulty}</span>
+                    </div>
+                    <div class="challenge-body">
+                        <h3 class="challenge-title">${c.title}</h3>
+                        <p class="challenge-desc">${c.description || '暂无描述'}</p>
+                        <div class="challenge-tags">
+                            <span class="challenge-tag">${c.category}</span>
+                            <span class="challenge-tag">${c.difficulty}</span>
+                            ${c.solved ? '<span class="challenge-tag" style="background: rgba(52, 199, 89, 0.1); color: var(--accent-green);">已解决</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="challenge-footer">
+                        <span class="challenge-points">
+                            <i class="fas fa-coins"></i>
+                            ${c.score || 100} 分
+                        </span>
+                        <button class="challenge-action" onclick="event.stopPropagation(); startChallenge(${c.id})">
+                            ${c.solved ? '再次挑战' : '开始挑战'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startChallenge(id) {
+            const challenge = allChallenges.find(c => c.id === id);
+            if (challenge) {
+                localStorage.setItem('currentChallenge', JSON.stringify(challenge));
+                window.location.href = `challenge.html?id=${id}`;
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        initPage();
+    </script>
+</body>
+</html>

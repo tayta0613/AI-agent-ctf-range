@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - AI Agent CTF平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f5f5f7;
+            --primary-text: #1d1d1f;
+            --secondary-text: #6e6e73;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --accent-red: #ff3b30;
+            --accent-purple: #af52de;
+            --border-color: #d2d2d7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--secondary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .apple-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 52px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+
+        .nav-logo i {
+            margin-right: 8px;
+            color: var(--accent-blue);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .nav-btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+        }
+
+        .nav-btn-outline:hover {
+            background: var(--secondary-bg);
+        }
+
+        .nav-btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .nav-btn-primary:hover {
+            background: #0066d6;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 72px 20px 40px;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-text);
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+        }
+
+        .profile-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+
+        .profile-stat-label {
+            font-size: 13px;
+            color: var(--secondary-text);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title i {
+            color: var(--accent-blue);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+        }
+
+        .data-table td {
+            font-size: 14px;
+            color: var(--primary-text);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(52, 199, 89, 0.1);
+            color: var(--accent-green);
+        }
+
+        .badge-danger {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--accent-red);
+        }
+
+        .badge-warning {
+            background: rgba(255, 149, 0, 0.1);
+            color: var(--accent-orange);
+        }
+
+        .badge-info {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--secondary-bg);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-box-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+
+        .stat-box-value.green { color: var(--accent-green); }
+        .stat-box-value.orange { color: var(--accent-orange); }
+        .stat-box-value.purple { color: var(--accent-purple); }
+
+        .stat-box-label {
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+        }
+
+        .chart-container-small {
+            height: 250px;
+        }
+
+        .recommend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recommend-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--secondary-bg);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .recommend-item:hover {
+            background: #e8e8ed;
+        }
+
+        .recommend-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .recommend-icon.web { background: linear-gradient(135deg, #007aff, #5856d6); color: white; }
+        .recommend-icon.crypto { background: linear-gradient(135deg, #ff9500, #ff3b30); color: white; }
+        .recommend-icon.reverse { background: linear-gradient(135deg, #34c759, #30d158); color: white; }
+        .recommend-icon.misc { background: linear-gradient(135deg, #af52de, #ff2d92); color: white; }
+
+        .recommend-info {
+            flex: 1;
+        }
+
+        .recommend-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 4px;
+        }
+
+        .recommend-desc {
+            font-size: 13px;
+            color: var(--secondary-text);
+            margin-bottom: 6px;
+        }
+
+        .recommend-progress {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .recommend-progress-bar {
+            height: 100%;
+            background: var(--accent-red);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .recommend-action {
+            padding: 8px 16px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .recommend-action:hover {
+            background: #0066d6;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px 4px 6px;
+            background: var(--secondary-bg);
+            border-radius: 20px;
+        }
+
+        .nav-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-username {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text);
+        }
+
+        .rec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .rec-card {
+            background: var(--secondary-bg);
+            border-radius: 14px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rec-card:hover {
+            background: #e8e8ed;
+            transform: translateY(-2px);
+        }
+
+        .rec-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .rec-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-text);
+            flex: 1;
+            margin-right: 12px;
+        }
+
+        .rec-score {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+
+        .rec-score small {
+            font-size: 11px;
+            color: var(--secondary-text);
+            font-weight: 400;
+        }
+
+        .rec-badges {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rec-desc {
+            font-size: 13px;
+            color: var(--secondary-text);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .rec-reason {
+            background: rgba(0, 122, 255, 0.06);
+            border-left: 3px solid var(--accent-blue);
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--primary-text);
+            margin-bottom: 12px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .rec-reason i {
+            color: var(--accent-orange);
+            margin-right: 6px;
+        }
+
+        .rec-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+
+        .rec-meta {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+
+        .rec-meta i {
+            margin-right: 4px;
+        }
+
+        .rec-action {
+            padding: 8px 18px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .rec-action:hover {
+            background: #0066d6;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile-stats {
+                justify-content: center;
+            }
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .profile-stats {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            .rec-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-username {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="apple-nav">
+        <div class="nav-content">
+            <a href="index.html" class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                AI Agent CTF平台
+            </a>
+            <div class="nav-right">
+                <a href="competition.html" class="nav-btn nav-btn-outline">
+                    <i class="fas fa-graduation-cap"></i>
+                    练习中心
+                </a>
+                <div class="nav-user">
+                    <span class="nav-avatar" id="navAvatar">U</span>
+                    <span class="nav-username" id="navUsername">用户</span>
+                </div>
+                <button class="nav-btn nav-btn-outline" onclick="Auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    退出
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">U</div>
+            <div class="profile-info">
+                <h1 class="profile-name" id="profileName">用户</h1>
+                <span class="profile-role" id="profileRole">普通用户</span>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="totalScore">0</span>
+                        <span class="profile-stat-label">总积分</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="totalSolved">0</span>
+                        <span class="profile-stat-label">解题数</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="totalAttempts">0</span>
+                        <span class="profile-stat-label">提交次数</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-value" id="userRank">-</span>
+                        <span class="profile-stat-label">排名</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="content-card full-width">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-magic"></i>
+                        为你推荐
+                        <span style="font-size: 12px; color: var(--secondary-text); font-weight: 400; margin-left: 8px;">
+                            基于相似用户的协同过滤算法
+                        </span>
+                    </h2>
+                    <button class="nav-btn nav-btn-outline" onclick="loadRecommendations()" style="font-size: 13px;">
+                        <i class="fas fa-sync-alt"></i>
+                        换一批
+                    </button>
+                </div>
+                <div class="rec-grid" id="recommendQuestions">
+                    <div style="text-align: center; padding: 40px; color: var(--secondary-text); grid-column: 1 / -1;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 12px;"></i>
+                        <p>正在分析你的解题风格，生成个性化推荐...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-pie"></i>
+                        成绩统计
+                    </h2>
+                </div>
+                <div class="stats-overview">
+                    <div class="stat-box">
+                        <div class="stat-box-value" id="totalQuestions">0</div>
+                        <div class="stat-box-label">总答题数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value green" id="correctCount">0</div>
+                        <div class="stat-box-label">正确数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value orange" id="accuracyRate">0%</div>
+                        <div class="stat-box-label">正确率</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value purple" id="avgTime">0s</div>
+                        <div class="stat-box-label">平均用时</div>
+                    </div>
+                </div>
+                <div id="pieChart" class="chart-container"></div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-radar"></i>
+                        能力图谱
+                    </h2>
+                </div>
+                <div id="radarChart" class="chart-container"></div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-history"></i>
+                        练习记录
+                    </h2>
+                </div>
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>题目</th>
+                                <th>题型</th>
+                                <th>难度</th>
+                                <th>得分</th>
+                                <th>结果</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submitTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--secondary-text);">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        各题型统计
+                    </h2>
+                </div>
+                <div id="barChart" class="chart-container chart-container-small"></div>
+            </div>
+
+            <div class="content-card full-width">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-lightbulb"></i>
+                        薄弱题型推荐
+                    </h2>
+                </div>
+                <div class="recommend-list" id="recommendList">
+                    <div style="text-align: center; padding: 40px; color: var(--secondary-text);">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 12px;"></i>
+                        <p>正在分析薄弱题型...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let pieChart = null;
+        let radarChart = null;
+        let barChart = null;
+
+        function initPage() {
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = Auth.getUser();
+
+            // 校验 JWT token 是否有效（真正携带 Authorization 头请求后端）
+            Auth.validateToken().then(function(valid) {
+                if (!valid) {
+                    Auth.logout(false); // token 无效或过期，强制重新登录
+                }
+            });
+
+            document.getElementById('profileAvatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = currentUser.username || '用户';
+            document.getElementById('profileRole').textContent = getRoleName(currentUser.role);
+            document.getElementById('navAvatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+            document.getElementById('navUsername').textContent = currentUser.username || '用户';
+
+            loadUserStats();
+            loadSubmitRecords();
+            loadAbilityData();
+            loadRecommendations();
+            initCharts();
+        }
+
+        function getRoleName(role) {
+            const roles = {
+                'admin': '管理员',
+                'teacher': '教师',
+                'student': '学生',
+                'enterprise': '企业用户',
+                'user': '普通用户'
+            };
+            return roles[role] || '普通用户';
+        }
+
+        function loadUserStats() {
+            if (!currentUser || !currentUser.id) return;
+
+            Auth.authFetch(`${API_BASE}/api/user/stats/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        const stats = data.data;
+                        document.getElementById('totalScore').textContent = stats.totalScore || 0;
+                        document.getElementById('totalSolved').textContent = stats.solvedCount || 0;
+                        document.getElementById('totalAttempts').textContent = stats.totalAttempts || 0;
+                        document.getElementById('userRank').textContent = stats.rank || '-';
+                        document.getElementById('totalQuestions').textContent = stats.totalQuestions || 0;
+                        document.getElementById('correctCount').textContent = stats.correctCount || 0;
+                        document.getElementById('accuracyRate').textContent = (stats.accuracyRate || 0) + '%';
+                        document.getElementById('avgTime').textContent = (stats.avgTime || 0) + 's';
+                    } else {
+                        loadMockStats();
+                    }
+                })
+                .catch(() => {
+                    loadMockStats();
+                });
+        }
+
+        function loadMockStats() {
+            document.getElementById('totalScore').textContent = '1,250';
+            document.getElementById('totalSolved').textContent = '15';
+            document.getElementById('totalAttempts').textContent = '42';
+            document.getElementById('userRank').textContent = '128';
+            document.getElementById('totalQuestions').textContent = '42';
+            document.getElementById('correctCount').textContent = '15';
+            document.getElementById('accuracyRate').textContent = '35.7%';
+            document.getElementById('avgTime').textContent = '186s';
+        }
+
+        function loadSubmitRecords() {
+            if (!currentUser || !currentUser.id) return;
+
+            Auth.authFetch(`${API_BASE}/api/user/records/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        renderSubmitTable(data.data);
+                    } else {
+                        renderMockSubmitTable();
+                    }
+                })
+                .catch(() => {
+                    renderMockSubmitTable();
+                });
+        }
+
+        function renderSubmitTable(records) {
+            const tbody = document.getElementById('submitTableBody');
+            if (!records || records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--secondary-text);">暂无提交记录</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = records.map(r => `
+                <tr>
+                    <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.title || '题目' + r.questionId}</td>
+                    <td><span class="badge badge-info">${r.category || '-'}</span></td>
+                    <td><span class="badge ${getDifficultyBadge(r.difficulty)}">${r.difficulty || '-'}</span></td>
+                    <td>${r.score || 0}</td>
+                    <td><span class="badge ${r.correct ? 'badge-success' : 'badge-danger'}">${r.correct ? '正确' : '错误'}</span></td>
+                    <td>${formatTime(r.submitTime)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMockSubmitTable() {
+            const records = [
+                { questionId: 1, title: 'SQL注入-登录绕过', category: 'Web', difficulty: '简单', score: 100, correct: true, submitTime: Date.now() - 3600000 },
+                { questionId: 2, title: 'XSS跨站脚本攻击', category: 'Web', difficulty: '中等', score: 0, correct: false, submitTime: Date.now() - 7200000 },
+                { questionId: 3, title: '凯撒密码解密', category: 'Crypto', difficulty: '简单', score: 100, correct: true, submitTime: Date.now() - 10800000 },
+                { questionId: 5, title: '逆向分析-简单程序', category: 'Reverse', difficulty: '中等', score: 0, correct: false, submitTime: Date.now() - 14400000 },
+                { questionId: 8, title: '流量分析-黑客攻击', category: 'Misc', difficulty: '中等', score: 200, correct: true, submitTime: Date.now() - 18000000 }
+            ];
+            renderSubmitTable(records);
+        }
+
+        function getDifficultyBadge(difficulty) {
+            const map = {
+                '简单': 'badge-success',
+                '中等': 'badge-warning',
+                '困难': 'badge-danger',
+                '专家': 'badge-info'
+            };
+            return map[difficulty] || 'badge-info';
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '-';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            return date.toLocaleDateString();
+        }
+
+        function loadAbilityData() {
+            if (!currentUser || !currentUser.id) return;
+
+            Auth.authFetch(`${API_BASE}/api/user/ability/${currentUser.id}`)
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (data && data.code === 200) {
+                        renderAbilityCharts(data.data);
+                        renderRecommendList(data.data);
+                    } else {
+                        loadMockAbilityData();
+                    }
+                })
+                .catch(() => {
+                    loadMockAbilityData();
+                });
+        }
+
+        function loadMockAbilityData() {
+            const mockData = {
+                categoryStats: [
+                    { category: 'Web', total: 15, correct: 8, score: 650, accuracy: 53 },
+                    { category: 'Crypto', total: 12, correct: 6, score: 480, accuracy: 50 },
+                    { category: 'Reverse', total: 8, correct: 1, score: 120, accuracy: 12 },
+                    { category: 'Misc', total: 7, correct: 0, score: 0, accuracy: 0 }
+                ],
+                weakCategories: ['Reverse', 'Misc'],
+                recommendScore: { 'Web': 65, 'Crypto': 55, 'Reverse': 25, 'Misc': 15 }
+            };
+            renderAbilityCharts(mockData);
+            renderRecommendList(mockData);
+        }
+
+        function renderAbilityCharts(data) {
+            if (!data || !data.categoryStats) return;
+
+            if (pieChart) {
+                pieChart.setOption({
+                    series: [{
+                        data: data.categoryStats.map(s => ({
+                            name: s.category,
+                            value: s.score,
+                            itemStyle: getCategoryColor(s.category)
+                        }))
+                    }]
+                });
+            }
+
+            if (radarChart) {
+                const categories = data.categoryStats.map(s => s.category);
+                const scores = data.recommendScore || {};
+                radarChart.setOption({
+                    series: [{
+                        data: [{
+                            value: categories.map(c => scores[c] || 0),
+                            name: '能力得分'
+                        }]
+                    }],
+                    radar: {
+                        indicator: categories.map(c => ({
+                            name: c,
+                            max: 100
+                        }))
+                    }
+                });
+            }
+
+            if (barChart) {
+                barChart.setOption({
+                    series: [{
+                        data: data.categoryStats.map(s => ({
+                            name: s.category,
+                            value: s.accuracy,
+                            itemStyle: getCategoryColor(s.category)
+                        }))
+                    }]
+                });
+            }
+        }
+
+        function renderRecommendList(data) {
+            const container = document.getElementById('recommendList');
+            if (!data || !data.categoryStats) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--secondary-text);">暂无推荐</div>';
+                return;
+            }
+
+            const weakCategories = data.categoryStats
+                .filter(s => s.accuracy < 50)
+                .sort((a, b) => a.accuracy - b.accuracy);
+
+            if (weakCategories.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-check-circle" style="font-size: 48px; color: var(--accent-green); margin-bottom: 16px;"></i>
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">表现优秀！</h3>
+                        <p style="color: var(--secondary-text);">您在所有题型上都表现良好，继续保持！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryIcons = {
+                'Web': 'fa-globe',
+                'Crypto': 'fa-lock',
+                'Reverse': 'fa-cogs',
+                'Misc': 'fa-puzzle-piece'
+            };
+
+            const categoryNames = {
+                'Web': 'Web安全',
+                'Crypto': '密码学',
+                'Reverse': '逆向工程',
+                'Misc': '杂项'
+            };
+
+            const suggestions = {
+                'Web': '建议多练习SQL注入、XSS、文件上传等常见漏洞类型',
+                'Crypto': '建议掌握凯撒密码、Base64、RSA等加密算法的原理',
+                'Reverse': '建议学习汇编语言和程序调试技术',
+                'Misc': '建议多了解流量分析、隐写术等内容'
+            };
+
+            container.innerHTML = weakCategories.slice(0, 4).map(s => `
+                <div class="recommend-item">
+                    <div class="recommend-icon ${s.category.toLowerCase()}">
+                        <i class="fas ${categoryIcons[s.category] || 'fa-question'}"></i>
+                    </div>
+                    <div class="recommend-info">
+                        <div class="recommend-title">${categoryNames[s.category] || s.category}</div>
+                        <div class="recommend-desc">${suggestions[s.category] || '需要加强练习'}</div>
+                        <div class="recommend-progress">
+                            <div class="recommend-progress-bar" style="width: ${s.accuracy}%;"></div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--secondary-text); margin-top: 4px;">正确率: ${s.accuracy}%</div>
+                    </div>
+                    <button class="recommend-action" onclick="goToPractice('${s.category}')">
+                        去练习
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryColor(category) {
+            const colors = {
+                'Web': { color: '#007aff' },
+                'Crypto': { color: '#ff9500' },
+                'Reverse': { color: '#34c759' },
+                'Misc': { color: '#af52de' }
+            };
+            return colors[category] || { color: '#6e6e73' };
+        }
+
+        function initCharts() {
+            pieChart = echarts.init(document.getElementById('pieChart'));
+            radarChart = echarts.init(document.getElementById('radarChart'));
+            barChart = echarts.init(document.getElementById('barChart'));
+
+            const pieOption = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c}分 ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    right: '5%',
+                    top: 'center',
+                    textStyle: {
+                        fontSize: 13
+                    }
+                },
+                series: [{
+                    name: '得分分布',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['35%', '50%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 8,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: false
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: 14,
+                            fontWeight: 'bold'
+                        }
+                    },
+                    data: [
+                        { value: 650, name: 'Web安全', itemStyle: { color: '#007aff' } },
+                        { value: 480, name: '密码学', itemStyle: { color: '#ff9500' } },
+                        { value: 120, name: '逆向工程', itemStyle: { color: '#34c759' } },
+                        { value: 0, name: '杂项', itemStyle: { color: '#af52de' } }
+                    ]
+                }]
+            };
+
+            const radarOption = {
+                tooltip: {},
+                radar: {
+                    indicator: [
+                        { name: 'Web安全', max: 100 },
+                        { name: '密码学', max: 100 },
+                        { name: '逆向工程', max: 100 },
+                        { name: '杂项', max: 100 }
+                    ],
+                    shape: 'polygon',
+                    splitNumber: 4,
+                    axisName: {
+                        color: '#6e6e73',
+                        fontSize: 12
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#d2d2d7'
+                        }
+                    },
+                    splitArea: {
+                        show: false
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#d2d2d7'
+                        }
+                    }
+                },
+                series: [{
+                    type: 'radar',
+                    data: [{
+                        value: [65, 55, 25, 15],
+                        name: '能力得分',
+                        areaStyle: {
+                            color: 'rgba(0, 122, 255, 0.2)'
+                        },
+                        lineStyle: {
+                            color: '#007aff',
+                            width: 2
+                        },
+                        itemStyle: {
+                            color: '#007aff'
+                        }
+                    }]
+                }]
+            };
+
+            const barOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    },
+                    formatter: '{b}: {c}%'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    top: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Web安全', '密码学', '逆向工程', '杂项'],
+                    axisLabel: {
+                        color: '#6e6e73',
+                        fontSize: 12
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#d2d2d7'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    max: 100,
+                    axisLabel: {
+                        color: '#6e6e73',
+                        fontSize: 12,
+                        formatter: '{value}%'
+                    },
+                    axisLine: {
+                        show: false
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#f5f5f7'
+                        }
+                    }
+                },
+                series: [{
+                    name: '正确率',
+                    type: 'bar',
+                    barWidth: '50%',
+                    data: [
+                        { value: 53, itemStyle: { color: '#007aff' } },
+                        { value: 50, itemStyle: { color: '#ff9500' } },
+                        { value: 12, itemStyle: { color: '#34c759' } },
+                        { value: 0, itemStyle: { color: '#af52de' } }
+                    ],
+                    itemStyle: {
+                        borderRadius: [8, 8, 0, 0]
+                    }
+                }]
+            };
+
+            pieChart.setOption(pieOption);
+            radarChart.setOption(radarOption);
+            barChart.setOption(barOption);
+
+            window.addEventListener('resize', function() {
+                pieChart.resize();
+                radarChart.resize();
+                barChart.resize();
+            });
+        }
+
+        function goToPractice(category) {
+            window.location.href = `competition.html?category=${category}`;
+        }
+
+        // ==================== 为你推荐（协同过滤） ====================
+        function loadRecommendations() {
+            const userId = currentUser ? currentUser.id : Auth.getUserId();
+            const container = document.getElementById('recommendQuestions');
+            if (!userId) {
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--secondary-text);grid-column:1/-1;">请先登录</div>';
+                return;
+            }
+
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--secondary-text);grid-column:1/-1;"><i class="fas fa-spinner fa-spin" style="font-size:24px;margin-bottom:12px;"></i><p>正在分析你的解题风格...</p></div>';
+
+            Auth.authFetch(`${API_BASE}/api/recommend/questions?userId=${userId}&limit=10&topKSimilarUsers=5`)
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    if (data && data.code === 200 && data.data && data.data.length > 0) {
+                        renderRecommendQuestions(data.data);
+                    } else {
+                        renderRecommendEmpty();
+                    }
+                })
+                .catch(function() {
+                    renderRecommendEmpty();
+                });
+        }
+
+        function renderRecommendQuestions(list) {
+            const container = document.getElementById('recommendQuestions');
+            container.innerHTML = list.map(function(r) {
+                const cat = normalizeCategory(r.category);
+                const diff = normalizeDifficulty(r.difficulty);
+                return `
+                    <div class="rec-card">
+                        <div class="rec-card-top">
+                            <div class="rec-title">${r.title || '未命名题目'}</div>
+                            <div class="rec-score">${r.recommendScore != null ? r.recommendScore : 0}<small> 推荐分</small></div>
+                        </div>
+                        <div class="rec-badges">
+                            <span class="badge badge-info">${cat}</span>
+                            <span class="badge ${getDifficultyBadge(diff)}">${diff}</span>
+                            <span class="badge badge-success">${r.score || 0} 分</span>
+                        </div>
+                        ${r.description ? `<div class="rec-desc">${r.description}</div>` : ''}
+                        ${r.reason ? `<div class="rec-reason"><i class="fas fa-lightbulb"></i>${r.reason}</div>` : ''}
+                        <div class="rec-footer">
+                            <div class="rec-meta">
+                                <span><i class="fas fa-users"></i>${r.similarUsersCount || 0} 位相似用户</span>
+                                <span><i class="fas fa-clock"></i>约 ${r.estimatedTime || 0} 分钟</span>
+                            </div>
+                            <button class="rec-action" onclick="goToChallenge(${r.questionId})">去挑战</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRecommendEmpty() {
+            const container = document.getElementById('recommendQuestions');
+            container.innerHTML = `
+                <div style="text-align:center;padding:40px;color:var(--secondary-text);grid-column:1/-1;">
+                    <i class="fas fa-inbox" style="font-size:40px;margin-bottom:12px;color:#d2d2d7;"></i>
+                    <p>暂无个性化推荐，完成更多题目后即可获得「与你解题风格相似的人」的推荐。</p>
+                </div>
+            `;
+        }
+
+        function normalizeCategory(c) {
+            const map = {
+                'web': 'Web安全', 'crypto': '密码学', 'reverse': '逆向工程', 'misc': '杂项',
+                'web安全': 'Web安全', '密码学': '密码学', '逆向工程': '逆向工程', '杂项': '杂项'
+            };
+            return map[(c || '').toLowerCase()] || c || '其他';
+        }
+
+        function normalizeDifficulty(d) {
+            const map = { 'easy': '简单', 'medium': '中等', 'hard': '困难', 'expert': '专家' };
+            return map[(d || '').toLowerCase()] || d || '中等';
+        }
+
+        function goToChallenge(questionId) {
+            window.location.href = 'challenges.html?questionId=' + questionId;
+        }
+
+        function logout() {
+            Auth.logout();
+        }
+
+        initPage();
+    </script>
+</body>
+</html>

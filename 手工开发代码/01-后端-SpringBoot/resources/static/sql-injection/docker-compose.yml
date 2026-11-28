@@ -1,0 +1,32 @@
+version: '3'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8081:80"
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_DATABASE=ctf
+      - MYSQL_USER=ctfuser
+      - MYSQL_PASSWORD=ctfpass123
+    depends_on:
+      - mysql
+    networks:
+      - ctf-network
+
+  mysql:
+    image: mysql:5.7
+    environment:
+      - MYSQL_DATABASE=ctf
+      - MYSQL_USER=ctfuser
+      - MYSQL_PASSWORD=ctfpass123
+      - MYSQL_ROOT_PASSWORD=root123
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ctf-network
+
+networks:
+  ctf-network:
+    driver: bridge

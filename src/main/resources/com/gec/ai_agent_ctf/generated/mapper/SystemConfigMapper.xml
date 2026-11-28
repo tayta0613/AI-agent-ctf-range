@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gec.ai_agent_ctf.generated.mapper.SystemConfigMapper">
+  <resultMap id="BaseResultMap" type="com.gec.ai_agent_ctf.generated.entity.SystemConfig">
+    <id column="ID" jdbcType="BIGINT" property="id" />
+    <result column="SITE_NAME" jdbcType="VARCHAR" property="siteName" />
+    <result column="AI_API_KEY" jdbcType="VARCHAR" property="aiApiKey" />
+    <result column="CONTAINER_TIMEOUT" jdbcType="INTEGER" property="containerTimeout" />
+    <result column="CONTAINER_CPU" jdbcType="VARCHAR" property="containerCpu" />
+    <result column="CONTAINER_MEMORY" jdbcType="VARCHAR" property="containerMemory" />
+    <result column="AI_GENERATE_ENABLE" jdbcType="BOOLEAN" property="aiGenerateEnable" />
+    <result column="AI_ASSIST_ENABLE" jdbcType="BOOLEAN" property="aiAssistEnable" />
+    <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Example_Where_Clause">
+    <where>
+      <foreach collection="oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Update_By_Example_Where_Clause">
+    <where>
+      <foreach collection="example.oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Base_Column_List">
+    ID, SITE_NAME, AI_API_KEY, CONTAINER_TIMEOUT, CONTAINER_CPU, CONTAINER_MEMORY, AI_GENERATE_ENABLE, 
+    AI_ASSIST_ENABLE, CREATE_TIME, UPDATE_TIME
+  </sql>
+  <select id="selectByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfigExample" resultMap="BaseResultMap">
+    select
+    <if test="distinct">
+      distinct
+    </if>
+    <include refid="Base_Column_List" />
+    from SYSTEM_CONFIG
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+    <if test="orderByClause != null">
+      order by ${orderByClause}
+    </if>
+  </select>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from SYSTEM_CONFIG
+    where ID = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from SYSTEM_CONFIG
+    where ID = #{id,jdbcType=BIGINT}
+  </delete>
+  <delete id="deleteByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfigExample">
+    delete from SYSTEM_CONFIG
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </delete>
+  <insert id="insert" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfig">
+    insert into SYSTEM_CONFIG (ID, SITE_NAME, AI_API_KEY, 
+      CONTAINER_TIMEOUT, CONTAINER_CPU, CONTAINER_MEMORY, 
+      AI_GENERATE_ENABLE, AI_ASSIST_ENABLE, CREATE_TIME, 
+      UPDATE_TIME)
+    values (#{id,jdbcType=BIGINT}, #{siteName,jdbcType=VARCHAR}, #{aiApiKey,jdbcType=VARCHAR}, 
+      #{containerTimeout,jdbcType=INTEGER}, #{containerCpu,jdbcType=VARCHAR}, #{containerMemory,jdbcType=VARCHAR}, 
+      #{aiGenerateEnable,jdbcType=BOOLEAN}, #{aiAssistEnable,jdbcType=BOOLEAN}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfig">
+    insert into SYSTEM_CONFIG
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        ID,
+      </if>
+      <if test="siteName != null">
+        SITE_NAME,
+      </if>
+      <if test="aiApiKey != null">
+        AI_API_KEY,
+      </if>
+      <if test="containerTimeout != null">
+        CONTAINER_TIMEOUT,
+      </if>
+      <if test="containerCpu != null">
+        CONTAINER_CPU,
+      </if>
+      <if test="containerMemory != null">
+        CONTAINER_MEMORY,
+      </if>
+      <if test="aiGenerateEnable != null">
+        AI_GENERATE_ENABLE,
+      </if>
+      <if test="aiAssistEnable != null">
+        AI_ASSIST_ENABLE,
+      </if>
+      <if test="createTime != null">
+        CREATE_TIME,
+      </if>
+      <if test="updateTime != null">
+        UPDATE_TIME,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        #{id,jdbcType=BIGINT},
+      </if>
+      <if test="siteName != null">
+        #{siteName,jdbcType=VARCHAR},
+      </if>
+      <if test="aiApiKey != null">
+        #{aiApiKey,jdbcType=VARCHAR},
+      </if>
+      <if test="containerTimeout != null">
+        #{containerTimeout,jdbcType=INTEGER},
+      </if>
+      <if test="containerCpu != null">
+        #{containerCpu,jdbcType=VARCHAR},
+      </if>
+      <if test="containerMemory != null">
+        #{containerMemory,jdbcType=VARCHAR},
+      </if>
+      <if test="aiGenerateEnable != null">
+        #{aiGenerateEnable,jdbcType=BOOLEAN},
+      </if>
+      <if test="aiAssistEnable != null">
+        #{aiAssistEnable,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <select id="countByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfigExample" resultType="java.lang.Long">
+    select count(*) from SYSTEM_CONFIG
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </select>
+  <update id="updateByExampleSelective" parameterType="map">
+    update SYSTEM_CONFIG
+    <set>
+      <if test="row.id != null">
+        ID = #{row.id,jdbcType=BIGINT},
+      </if>
+      <if test="row.siteName != null">
+        SITE_NAME = #{row.siteName,jdbcType=VARCHAR},
+      </if>
+      <if test="row.aiApiKey != null">
+        AI_API_KEY = #{row.aiApiKey,jdbcType=VARCHAR},
+      </if>
+      <if test="row.containerTimeout != null">
+        CONTAINER_TIMEOUT = #{row.containerTimeout,jdbcType=INTEGER},
+      </if>
+      <if test="row.containerCpu != null">
+        CONTAINER_CPU = #{row.containerCpu,jdbcType=VARCHAR},
+      </if>
+      <if test="row.containerMemory != null">
+        CONTAINER_MEMORY = #{row.containerMemory,jdbcType=VARCHAR},
+      </if>
+      <if test="row.aiGenerateEnable != null">
+        AI_GENERATE_ENABLE = #{row.aiGenerateEnable,jdbcType=BOOLEAN},
+      </if>
+      <if test="row.aiAssistEnable != null">
+        AI_ASSIST_ENABLE = #{row.aiAssistEnable,jdbcType=BOOLEAN},
+      </if>
+      <if test="row.createTime != null">
+        CREATE_TIME = #{row.createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="row.updateTime != null">
+        UPDATE_TIME = #{row.updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByExample" parameterType="map">
+    update SYSTEM_CONFIG
+    set ID = #{row.id,jdbcType=BIGINT},
+      SITE_NAME = #{row.siteName,jdbcType=VARCHAR},
+      AI_API_KEY = #{row.aiApiKey,jdbcType=VARCHAR},
+      CONTAINER_TIMEOUT = #{row.containerTimeout,jdbcType=INTEGER},
+      CONTAINER_CPU = #{row.containerCpu,jdbcType=VARCHAR},
+      CONTAINER_MEMORY = #{row.containerMemory,jdbcType=VARCHAR},
+      AI_GENERATE_ENABLE = #{row.aiGenerateEnable,jdbcType=BOOLEAN},
+      AI_ASSIST_ENABLE = #{row.aiAssistEnable,jdbcType=BOOLEAN},
+      CREATE_TIME = #{row.createTime,jdbcType=TIMESTAMP},
+      UPDATE_TIME = #{row.updateTime,jdbcType=TIMESTAMP}
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByPrimaryKeySelective" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfig">
+    update SYSTEM_CONFIG
+    <set>
+      <if test="siteName != null">
+        SITE_NAME = #{siteName,jdbcType=VARCHAR},
+      </if>
+      <if test="aiApiKey != null">
+        AI_API_KEY = #{aiApiKey,jdbcType=VARCHAR},
+      </if>
+      <if test="containerTimeout != null">
+        CONTAINER_TIMEOUT = #{containerTimeout,jdbcType=INTEGER},
+      </if>
+      <if test="containerCpu != null">
+        CONTAINER_CPU = #{containerCpu,jdbcType=VARCHAR},
+      </if>
+      <if test="containerMemory != null">
+        CONTAINER_MEMORY = #{containerMemory,jdbcType=VARCHAR},
+      </if>
+      <if test="aiGenerateEnable != null">
+        AI_GENERATE_ENABLE = #{aiGenerateEnable,jdbcType=BOOLEAN},
+      </if>
+      <if test="aiAssistEnable != null">
+        AI_ASSIST_ENABLE = #{aiAssistEnable,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        CREATE_TIME = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        UPDATE_TIME = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where ID = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.gec.ai_agent_ctf.generated.entity.SystemConfig">
+    update SYSTEM_CONFIG
+    set SITE_NAME = #{siteName,jdbcType=VARCHAR},
+      AI_API_KEY = #{aiApiKey,jdbcType=VARCHAR},
+      CONTAINER_TIMEOUT = #{containerTimeout,jdbcType=INTEGER},
+      CONTAINER_CPU = #{containerCpu,jdbcType=VARCHAR},
+      CONTAINER_MEMORY = #{containerMemory,jdbcType=VARCHAR},
+      AI_GENERATE_ENABLE = #{aiGenerateEnable,jdbcType=BOOLEAN},
+      AI_ASSIST_ENABLE = #{aiAssistEnable,jdbcType=BOOLEAN},
+      CREATE_TIME = #{createTime,jdbcType=TIMESTAMP},
+      UPDATE_TIME = #{updateTime,jdbcType=TIMESTAMP}
+    where ID = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

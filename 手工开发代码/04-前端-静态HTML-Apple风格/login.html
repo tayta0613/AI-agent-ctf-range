@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - AI Agent CTF平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f5f5f7;
+            --primary-text: #1d1d1f;
+            --secondary-text: #6e6e73;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --border-color: #d2d2d7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--secondary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .login-left {
+            flex: 1;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-left::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 122, 255, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .login-left-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: white;
+        }
+
+        .login-left h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-left p {
+            font-size: 18px;
+            opacity: 0.8;
+            max-width: 400px;
+        }
+
+        .login-left .features {
+            margin-top: 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .login-left .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .login-left .feature-item i {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .login-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header .logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .login-header .logo i {
+            font-size: 32px;
+            color: white;
+        }
+
+        .login-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .form-tabs {
+            display: flex;
+            background: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 32px;
+        }
+
+        .form-tab {
+            flex: 1;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--secondary-text);
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-tab.active {
+            background: white;
+            color: var(--accent-blue);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text);
+            margin-bottom: 8px;
+        }
+
+        .form-input-wrapper {
+            position: relative;
+        }
+
+        .form-input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-text);
+            font-size: 16px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            font-size: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: white;
+            color: var(--primary-text);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--secondary-text);
+            opacity: 0.6;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--secondary-text);
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-blue);
+        }
+
+        .forgot-password {
+            font-size: 14px;
+            color: var(--accent-blue);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--accent-blue), #5856d6);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.3);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 32px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider span {
+            padding: 0 16px;
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+
+        .social-login {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-button {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text);
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-button:hover {
+            background: var(--primary-bg);
+            border-color: var(--accent-blue);
+        }
+
+        .social-button i {
+            font-size: 18px;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .login-footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-4px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .notification.error {
+            border-left: 4px solid #ff3b30;
+        }
+
+        .notification-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(52, 199, 89, 0.1);
+            color: var(--accent-green);
+        }
+
+        .notification.error .notification-icon {
+            background: rgba(255, 59, 48, 0.1);
+            color: #ff3b30;
+        }
+
+        @media (max-width: 968px) {
+            .login-left {
+                display: none;
+            }
+
+            .login-right {
+                padding: 20px;
+            }
+
+            .login-card {
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-home">
+        <i class="fas fa-arrow-left"></i>
+        返回首页
+    </a>
+
+    <div class="login-container">
+        <div class="login-left">
+            <div class="login-left-content">
+                <h1>AI Agent CTF</h1>
+                <p>智能网络安全挑战平台，结合最新AI技术，为网络安全爱好者提供个性化的学习体验</p>
+
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="fas fa-brain" style="color: #00d4ff;"></i>
+                        <span>集成智谱清言、阿里云千问等AI服务</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt" style="color: #34c759;"></i>
+                        <span>5000+ 道高质量CTF挑战题目</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-rocket" style="color: #ff9500;"></i>
+                        <span>实时代码分析与智能解题辅助</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-users" style="color: #af52de;"></i>
+                        <span>活跃的学习社区与排行榜系统</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="logo">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h2>欢迎回来</h2>
+                    <p>登录您的账户开始挑战</p>
+                </div>
+
+                <div class="form-tabs">
+                    <button class="form-tab active" onclick="switchTab('login')">登录</button>
+                    <button class="form-tab" onclick="switchTab('register')">注册</button>
+                </div>
+
+                <div id="loginPanel" class="form-panel active">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label">用户名 / 邮箱</label>
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input type="text" class="form-input" id="loginUsername" placeholder="请输入用户名或邮箱" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">密码</label>
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="form-input" id="loginPassword" placeholder="请输入密码" required>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" id="rememberMe">
+                                记住我
+                            </label>
+                            <a class="forgot-password">忘记密码？</a>
+                        </div>
+
+                        <button type="submit" class="submit-button">
+                            <i class="fas fa-sign-in-alt"></i>
+                            登录
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>或</span>
+                    </div>
+
+                    <div class="social-login">
+                        <button class="social-button">
+                            <i class="fab fa-github" style="color: #333;"></i>
+                            GitHub
+                        </button>
+                        <button class="social-button">
+                            <i class="fas fa-graduation-cap" style="color: #007aff;"></i>
+                            学校账号
+                        </button>
+                    </div>
+
+                    <div class="login-footer">
+                        还没有账户？ <a href="#" onclick="switchTab('register'); return false;">立即注册</a>
+                        <span style="margin-left: 16px;">|</span>
+                        <a href="admin.html" style="margin-left: 16px;"><i class="fas fa-cog"></i> 管理后台</a>
+                    </div>
+                </div>
+
+                <div id="registerPanel" class="form-panel">
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label class="form-label">用户名</label>
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input type="text" class="form-input" id="registerUsername" placeholder="设置用户名" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">邮箱</label>
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" class="form-input" id="registerEmail" placeholder="请输入邮箱地址" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">密码</label>
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="form-input" id="registerPassword" placeholder="设置密码（至少8位）" required minlength="8">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">确认密码</label>
+                            <div class="form-input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="form-input" id="registerConfirmPassword" placeholder="再次输入密码" required>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" id="agreeTerms" required>
+                                我已阅读并同意 <a href="#" style="color: var(--accent-blue);">服务条款</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="submit-button">
+                            <i class="fas fa-user-plus"></i>
+                            注册
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>或</span>
+                    </div>
+
+                    <div class="social-login">
+                        <button class="social-button">
+                            <i class="fab fa-github" style="color: #333;"></i>
+                            GitHub
+                        </button>
+                        <button class="social-button">
+                            <i class="fas fa-graduation-cap" style="color: #007aff;"></i>
+                            学校账号
+                        </button>
+                    </div>
+
+                    <div class="login-footer">
+                        已有账户？ <a href="#" onclick="switchTab('login'); return false;">立即登录</a>
+                        <span style="margin-left: 16px;">|</span>
+                        <a href="admin.html" style="margin-left: 16px;"><i class="fas fa-cog"></i> 管理后台</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div>
+            <strong id="notificationTitle">提示</strong>
+            <p id="notificationMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const loginTab = document.querySelector('.form-tab:nth-child(1)');
+            const registerTab = document.querySelector('.form-tab:nth-child(2)');
+            const loginPanel = document.getElementById('loginPanel');
+            const registerPanel = document.getElementById('registerPanel');
+
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginPanel.classList.add('active');
+                registerPanel.classList.remove('active');
+            } else {
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+                loginPanel.classList.remove('active');
+                registerPanel.classList.add('active');
+            }
+
+            anime({
+                targets: '.login-card',
+                scale: [0.98, 1],
+                opacity: [0.8, 1],
+                duration: 300,
+                easing: 'easeOutQuad'
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            // 如果已经登录，直接跳转到挑战页
+            if (Auth.isLoggedIn()) {
+                window.location.href = 'challenges.html';
+                return;
+            }
+
+            if (window.location.hash === '#register') {
+                switchTab('register');
+            }
+
+            // 记住用户名
+            var remembered = localStorage.getItem('rememberedUser');
+            if (remembered) {
+                document.getElementById('loginUsername').value = remembered;
+                document.getElementById('rememberMe').checked = true;
+            }
+        });
+
+        function showNotification(title, message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationTitle = document.getElementById('notificationTitle');
+            const notificationMessage = document.getElementById('notificationMessage');
+            const notificationIcon = notification.querySelector('.notification-icon');
+
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            notification.className = `notification ${type}`;
+
+            if (type === 'success') {
+                notificationIcon.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+                notificationIcon.innerHTML = '<i class="fas fa-exclamation"></i>';
+            }
+
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            const submitBtn = event.target.querySelector('.submit-button');
+
+            if (!username || !password) {
+                showNotification('登录失败', '请填写用户名和密码', 'error');
+                return;
+            }
+
+            // 按钮 loading 状态
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+            submitBtn.disabled = true;
+
+            fetch('http://localhost:8080/api/user/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.code === 200) {
+                    // 存储用户信息到 localStorage
+                    var userData = {
+                        id: data.data.userId,
+                        username: data.data.username,
+                        role: data.data.role,
+                        token: data.data.token
+                    };
+                    Auth.setUser(userData);
+
+                    if (rememberMe) {
+                        localStorage.setItem('rememberedUser', username);
+                    } else {
+                        localStorage.removeItem('rememberedUser');
+                    }
+
+                    showNotification('登录成功', '欢迎回来，' + data.data.username + '！正在跳转...', 'success');
+
+                    setTimeout(function() {
+                        window.location.href = 'challenges.html';
+                    }, 1500);
+                } else {
+                    showNotification('登录失败', data.message || '用户名或密码错误', 'error');
+                    submitBtn.innerHTML = originalHTML;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(function(err) {
+                showNotification('登录失败', '无法连接到服务器，请确认后端已启动', 'error');
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.disabled = false;
+            });
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+            const submitBtn = event.target.querySelector('.submit-button');
+
+            // ---- 前端校验 ----
+            if (!username || !email || !password) {
+                showNotification('注册失败', '请填写所有必填项', 'error');
+                return;
+            }
+
+            if (username.length < 3) {
+                showNotification('注册失败', '用户名至少需要3个字符', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('注册失败', '两次输入的密码不一致', 'error');
+                return;
+            }
+
+            if (password.length < 8) {
+                showNotification('注册失败', '密码长度至少为8位', 'error');
+                return;
+            }
+
+            if (!agreeTerms) {
+                showNotification('注册失败', '请先阅读并同意服务条款', 'error');
+                return;
+            }
+
+            // 按钮 loading 状态
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 注册中...';
+            submitBtn.disabled = true;
+
+            fetch('http://localhost:8080/api/user/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: username,
+                    password: password,
+                    email: email
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.code === 200) {
+                    // 存储用户信息到 localStorage
+                    var userData = {
+                        id: data.data.userId,
+                        username: data.data.username,
+                        role: data.data.role,
+                        token: data.data.token
+                    };
+                    Auth.setUser(userData);
+
+                    showNotification('注册成功', data.data.username + '，欢迎加入AI Agent CTF！正在跳转...', 'success');
+
+                    setTimeout(function() {
+                        window.location.href = 'challenges.html';
+                    }, 1500);
+                } else {
+                    showNotification('注册失败', data.message || '注册失败，请重试', 'error');
+                    submitBtn.innerHTML = originalHTML;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(function(err) {
+                showNotification('注册失败', '无法连接到服务器，请确认后端已启动', 'error');
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.disabled = false;
+            });
+        }
+
+        anime({
+            targets: '.login-left',
+            translateX: [-100, 0],
+            opacity: [0, 1],
+            duration: 800,
+            easing: 'easeOutQuart'
+        });
+
+        anime({
+            targets: '.login-card',
+            translateY: [50, 0],
+            opacity: [0, 1],
+            duration: 800,
+            delay: 200,
+            easing: 'easeOutQuart'
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gec.ai_agent_ctf.mapper.LoginLogMapper">
+
+    <insert id="insert" parameterType="com.gec.ai_agent_ctf.entity.LoginLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO login_log (username, ip, status, message, login_time)
+        VALUES (#{username}, #{ip}, #{status}, #{message}, NOW())
+    </insert>
+
+</mapper>

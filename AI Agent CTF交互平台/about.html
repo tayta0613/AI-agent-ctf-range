@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>关于我们 - AI Agent CTF平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-bg: #ffffff;
+        --secondary-bg: #f5f5f7;
+        --primary-text: #1d1d1f;
+        --secondary-text: #6e6e73;
+        --accent-blue: #007aff;
+        --accent-green: #34c759;
+        --accent-orange: #ff9500;
+        --border-color: #d2d2d7;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;·267
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+          "Segoe UI", Roboto, sans-serif;
+        background: var(--primary-bg);
+        color: var(--primary-text);
+        line-height: 1.6;
+      }
+
+      /* Apple-style Navigation */
+      .apple-nav {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 9999;
+        transition: all 0.3s ease;
+      }
+
+      .apple-nav.scrolled {
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 48px;
+      }
+
+      .nav-logo {
+        display: flex;
+        align-items: center;
+        font-size: 21px;
+        font-weight: 600;
+        color: var(--primary-text);
+        text-decoration: none;
+      }
+
+      .nav-logo i {
+        margin-right: 8px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .nav-link {
+        color: var(--primary-text);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 400;
+        transition: all 0.2s ease;
+        opacity: 0.8;
+      }
+
+      .nav-link:hover {
+        opacity: 1;
+        color: var(--accent-blue);
+      }
+
+      .nav-link.active {
+        opacity: 1;
+        color: var(--accent-blue);
+        font-weight: 500;
+      }
+
+      .nav-auth-dropdown {
+        position: relative;
+        margin-left: 12px;
+      }
+
+      .nav-auth-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--primary-text);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .nav-auth-btn:hover {
+        background: var(--secondary-bg);
+        border-color: var(--accent-blue);
+      }
+
+      .nav-auth-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin-top: 8px;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.2s ease;
+        z-index: 1000;
+        min-width: 140px;
+      }
+
+      .nav-auth-menu.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .auth-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--primary-text);
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      .auth-menu-item:hover {
+        background: var(--secondary-bg);
+        color: var(--accent-blue);
+      }
+
+      .auth-menu-item i {
+        width: 16px;
+        color: var(--secondary-text);
+      }
+
+      .auth-menu-item:hover i {
+        color: var(--accent-blue);
+      }
+
+      .nav-cta {
+        background: linear-gradient(135deg, var(--accent-blue), #0056cc);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 18px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav-cta:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(0, 122, 255, 0.4);
+      }
+
+      /* Hero Section */
+      .hero-section {
+        background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+        padding: 120px 0 80px;
+        margin-top: 48px;
+      }
+
+      .hero-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        text-align: center;
+      }
+
+      .hero-title {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        line-height: 1.1;
+      }
+
+      .hero-subtitle {
+        font-size: 21px;
+        color: var(--secondary-text);
+        margin-bottom: 48px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 32px;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .stat-card {
+        background: var(--primary-bg);
+        border-radius: 20px;
+        padding: 32px 24px;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      }
+
+      .stat-number {
+        font-size: 48px;
+        font-weight: 700;
+        background: linear-gradient(
+          135deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .stat-label {
+        font-size: 17px;
+        color: var(--secondary-text);
+        font-weight: 500;
+      }
+
+      /* Mission Section */
+      .mission-section {
+        padding: 120px 0;
+        background: var(--primary-bg);
+      }
+
+      .mission-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .section-header {
+        text-align: center;
+        margin-bottom: 80px;
+      }
+
+      .section-title {
+        font-size: 40px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        line-height: 1.2;
+      }
+
+      .section-subtitle {
+        font-size: 21px;
+        color: var(--secondary-text);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 48px;
+      }
+
+      .feature-card {
+        background: var(--secondary-bg);
+        border-radius: 24px;
+        padding: 48px 32px;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+      }
+
+      .feature-card:hover::before {
+        opacity: 1;
+      }
+
+      .feature-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        transition: all 0.3s ease;
+      }
+
+      .feature-card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      .feature-icon i {
+        color: white;
+        font-size: 32px;
+      }
+
+      .feature-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--primary-text);
+      }
+
+      .feature-description {
+        font-size: 17px;
+        color: var(--secondary-text);
+        line-height: 1.6;
+      }
+
+      /* Timeline Section */
+      .timeline-section {
+        padding: 120px 0;
+        background: var(--secondary-bg);
+      }
+
+      .timeline-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .timeline {
+        position: relative;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(
+          to bottom,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        transform: translateX(-50%);
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 48px;
+        display: flex;
+        align-items: center;
+      }
+
+      .timeline-item:nth-child(odd) {
+        flex-direction: row;
+      }
+
+      .timeline-item:nth-child(even) {
+        flex-direction: row-reverse;
+      }
+
+      .timeline-content {
+        background: var(--primary-bg);
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        width: calc(50% - 32px);
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      .timeline-content:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .timeline-item:nth-child(odd) .timeline-content {
+        margin-right: 64px;
+      }
+
+      .timeline-item:nth-child(even) .timeline-content {
+        margin-left: 64px;
+      }
+
+      .timeline-content::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 0;
+        height: 0;
+        border: 12px solid transparent;
+        transform: translateY(-50%);
+      }
+
+      .timeline-item:nth-child(odd) .timeline-content::before {
+        right: -24px;
+        border-left-color: var(--primary-bg);
+      }
+
+      .timeline-item:nth-child(even) .timeline-content::before {
+        left: -24px;
+        border-right-color: var(--primary-bg);
+      }
+
+      .timeline-dot {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 20px;
+        height: 20px;
+        background: var(--accent-blue);
+        border-radius: 50%;
+        border: 4px solid var(--primary-bg);
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        box-shadow: 0 0 0 4px var(--accent-blue);
+      }
+
+      .timeline-date {
+        font-size: 14px;
+        color: var(--accent-blue);
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .timeline-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--primary-text);
+        margin-bottom: 12px;
+      }
+
+      .timeline-description {
+        font-size: 15px;
+        color: var(--secondary-text);
+        line-height: 1.6;
+      }
+
+      /* Technology Section */
+      .tech-section {
+        padding: 120px 0;
+        background: var(--primary-bg);
+      }
+
+      .tech-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 32px;
+      }
+
+      .tech-card {
+        background: var(--secondary-bg);
+        border-radius: 20px;
+        padding: 32px;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .tech-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .tech-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+      }
+
+      .tech-icon.cloud {
+        background: linear-gradient(135deg, #007aff, #0056cc);
+      }
+
+      .tech-icon.ai {
+        background: linear-gradient(135deg, #34c759, #30d158);
+      }
+
+      .tech-icon.frontend {
+        background: linear-gradient(135deg, #ff9500, #ffcc02);
+      }
+
+      .tech-icon.backend {
+        background: linear-gradient(135deg, #ff3b30, #ff6b6b);
+      }
+
+      .tech-icon i {
+        color: white;
+        font-size: 24px;
+      }
+
+      .tech-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--primary-text);
+      }
+
+      .tech-description {
+        font-size: 15px;
+        color: var(--secondary-text);
+        line-height: 1.6;
+      }
+
+      /* Team Section */
+      .team-section {
+        padding: 120px 0;
+        background: var(--secondary-bg);
+      }
+
+      .team-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 32px;
+      }
+
+      .team-card {
+        background: var(--primary-bg);
+        border-radius: 20px;
+        padding: 32px;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .team-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      }
+
+      .team-avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 36px;
+        color: white;
+        font-weight: 700;
+      }
+
+      .team-avatar.zhang {
+        background: linear-gradient(135deg, #007aff, #0056cc);
+      }
+
+      .team-avatar.li {
+        background: linear-gradient(135deg, #34c759, #30d158);
+      }
+
+      .team-avatar.wang {
+        background: linear-gradient(135deg, #ff9500, #ffcc02);
+      }
+
+      .team-avatar.chen {
+        background: linear-gradient(135deg, #ff3b30, #ff6b6b);
+      }
+
+      .team-name {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--primary-text);
+      }
+
+      .team-role {
+        font-size: 15px;
+        color: var(--accent-blue);
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+
+      .team-bio {
+        font-size: 14px;
+        color: var(--secondary-text);
+        line-height: 1.5;
+      }
+
+      /* Contact Section */
+      .contact-section {
+        padding: 120px 0;
+        background: var(--primary-bg);
+      }
+
+      .contact-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+        align-items: start;
+      }
+
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .contact-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .contact-icon.email {
+        background: linear-gradient(135deg, #007aff, #0056cc);
+      }
+
+      .contact-icon.discord {
+        background: linear-gradient(135deg, #5865f2, #7289da);
+      }
+
+      .contact-icon.github {
+        background: linear-gradient(135deg, #333, #666);
+      }
+
+      .contact-icon.twitter {
+        background: linear-gradient(135deg, #1da1f2, #0d8bd9);
+      }
+
+      .contact-icon i {
+        color: white;
+        font-size: 20px;
+      }
+
+      .contact-details h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--primary-text);
+      }
+
+      .contact-details p {
+        font-size: 15px;
+        color: var(--secondary-text);
+        line-height: 1.6;
+      }
+
+      .contact-form {
+        background: var(--secondary-bg);
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .form-group {
+        margin-bottom: 24px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--primary-text);
+        margin-bottom: 8px;
+      }
+
+      .form-input {
+        width: 100%;
+        background: var(--primary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 17px;
+        color: var(--primary-text);
+        transition: all 0.2s ease;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+      }
+
+      .form-select {
+        width: 100%;
+        background: var(--primary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 17px;
+        color: var(--primary-text);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .form-select:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+      }
+
+      .form-textarea {
+        width: 100%;
+        background: var(--primary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 17px;
+        color: var(--primary-text);
+        resize: vertical;
+        min-height: 120px;
+        transition: all 0.2s ease;
+      }
+
+      .form-textarea:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+      }
+
+      .submit-button {
+        background: linear-gradient(135deg, var(--accent-blue), #0056cc);
+        color: white;
+        padding: 16px 32px;
+        border-radius: 18px;
+        font-size: 17px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .submit-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+      }
+
+      /* Footer */
+      .footer {
+        background: var(--secondary-bg);
+        padding: 64px 0 32px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 48px;
+        margin-bottom: 48px;
+      }
+
+      .footer-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .footer-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary-text);
+        text-decoration: none;
+      }
+
+      .footer-logo i {
+        background: linear-gradient(
+          135deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .footer-description {
+        font-size: 15px;
+        color: var(--secondary-text);
+        line-height: 1.6;
+      }
+
+      .footer-section h4 {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--primary-text);
+        margin-bottom: 16px;
+      }
+
+      .footer-section ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .footer-section a {
+        color: var(--secondary-text);
+        text-decoration: none;
+        font-size: 15px;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .footer-section a:hover {
+        color: var(--accent-blue);
+      }
+
+      .footer-bottom {
+        text-align: center;
+        padding-top: 32px;
+        border-top: 1px solid var(--border-color);
+        font-size: 14px;
+        color: var(--secondary-text);
+      }
+
+      /* Responsive Design */
+      @media (max-width: 1024px) {
+        .hero-title {
+          font-size: 40px;
+        }
+
+        .section-title {
+          font-size: 32px;
+        }
+
+        .timeline::before {
+          left: 20px;
+        }
+
+        .timeline-item {
+          flex-direction: row !important;
+          padding-left: 48px;
+        }
+
+        .timeline-content {
+          width: 100%;
+          margin: 0 !important;
+        }
+
+        .timeline-content::before {
+          display: none !important;
+        }
+
+        .timeline-dot {
+          left: 20px !important;
+        }
+
+        .contact-grid {
+          grid-template-columns: 1fr;
+          gap: 48px;
+        }
+
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 32px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .nav-content {
+          padding: 0 16px;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .hero-section {
+          padding: 100px 0 60px;
+        }
+
+        .hero-title {
+          font-size: 32px;
+        }
+
+        .hero-subtitle {
+          font-size: 17px;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 16px;
+        }
+
+        .features-grid {
+          grid-template-columns: 1fr;
+          gap: 32px;
+        }
+
+        .tech-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .team-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+      }
+
+      /* Animation Classes */
+      .fade-in {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s ease;
+      }
+
+      .fade-in.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .scale-in {
+        opacity: 0;
+        transform: scale(0.9);
+        transition: all 0.6s ease;
+      }
+
+      .scale-in.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .slide-in-left {
+        opacity: 0;
+        transform: translateX(-50px);
+        transition: all 0.6s ease;
+      }
+
+      .slide-in-left.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .slide-in-right {
+        opacity: 0;
+        transform: translateX(50px);
+        transition: all 0.6s ease;
+      }
+
+      .slide-in-right.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Apple-style Navigation -->
+    <nav class="apple-nav" id="navbar">
+      <div class="nav-content">
+        <a href="index.html" class="nav-logo">
+          <i ></i>
+          AI Agent CTF
+        </a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">首页</a>
+          <a href="challenges.html" class="nav-link">挑战赛</a>
+          <a href="api-docs.html" class="nav-link">API</a>
+          <a href="about.html" class="nav-link active">关于</a>
+        </div>
+        <button onclick="scrollToContact()" class="nav-cta">
+          <i class="fas fa-envelope"></i>
+          联系我们
+        </button>
+        <div class="nav-auth-dropdown">
+              <button class="nav-auth-btn" onclick="toggleAuthDropdown()">
+                <i class="fas fa-user"></i>
+                账号
+                <i class="fas fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+              </button>
+              <div class="nav-auth-menu" id="authDropdownMenu">
+                <a href="login.html" class="auth-menu-item">
+                  <i class="fas fa-sign-in-alt"></i>
+                  登录
+                </a>
+                <a href="login.html#register" class="auth-menu-item">
+                  <i class="fas fa-user-plus"></i>
+                  注册
+                </a>
+                <div style="border-top: 1px solid var(--border-color); margin: 8px 0;"></div>
+                <a href="admin.html" class="auth-menu-item">
+                  <i class="fas fa-cog"></i>
+                  管理后台
+                </a>
+              </div>
+            </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title fade-in">
+          <span
+            style="
+              background: linear-gradient(135deg, #007aff, #34c759);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+              background-clip: text;
+            "
+            >关于我们</span
+          >
+        </h1>
+        <p class="hero-subtitle fade-in">
+          我们致力于将人工智能技术与网络安全教育相结合，为全球的学习者提供智能化、个性化的CTF学习体验。
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-card scale-in">
+            <span class="stat-number" id="activeUsers">0</span>
+            <span class="stat-label">活跃用户</span>
+          </div>
+          <div class="stat-card scale-in">
+            <span class="stat-number" id="totalChallenges">0</span>
+            <span class="stat-label">挑战题目</span>
+          </div>
+          <div class="stat-card scale-in">
+            <span class="stat-number" data-count="50">50</span>
+            <span class="stat-label">国家地区</span>
+          </div>
+          <div class="stat-card scale-in">
+            <span class="stat-number" data-count="99">99</span>
+            <span class="stat-label">服务可用性</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission Section -->
+    <section class="mission-section">
+      <div class="mission-container">
+        <div class="section-header fade-in">
+          <h2 class="section-title">我们的使命</h2>
+          <p class="section-subtitle">
+            通过AI技术 democratize
+            网络安全教育，让每个人都能获得高质量的学习资源
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card fade-in">
+            <div class="feature-icon">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h3 class="feature-title">智能学习</h3>
+            <p class="feature-description">
+              AI根据用户的学习进度和能力水平，自动生成个性化的挑战题目，确保每个人都能在适合的难度下学习和成长。
+            </p>
+          </div>
+
+          <div class="feature-card fade-in">
+            <div class="feature-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3 class="feature-title">AI辅助</h3>
+            <p class="feature-description">
+              集成多种AI服务，提供实时代码分析、解题思路指导、漏洞检测等智能化辅助功能，让学习更高效。
+            </p>
+          </div>
+
+          <div class="feature-card fade-in">
+            <div class="feature-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h3 class="feature-title">社区驱动</h3>
+            <p class="feature-description">
+              建立活跃的学习社区，用户可以分享解题思路、交流技术经验、参与社区挑战，共同推进网络安全技术的发展。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section">
+      <div class="timeline-container">
+        <div class="section-header fade-in">
+          <h2 class="section-title">发展历程</h2>
+          <p class="section-subtitle">从想法到现实，我们的成长足迹</p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item fade-in">
+            <div class="timeline-content">
+              <div class="timeline-date">2024年1月</div>
+              <h3 class="timeline-title">项目启动</h3>
+              <p class="timeline-description">
+                AI Agent
+                CTF平台正式立项，开始研发基于人工智能的CTF题目生成系统，整合智谱清言、阿里云千问和其他API等AI服务。
+              </p>
+            </div>
+            <div class="timeline-dot"></div>
+          </div>
+
+          <div class="timeline-item fade-in">
+            <div class="timeline-content">
+              <div class="timeline-date">2024年3月</div>
+              <h3 class="timeline-title">内测版本</h3>
+              <p class="timeline-description">
+                完成核心功能开发，包括AI题目生成、实时代码分析、在线代码编辑器等，邀请100名用户参与内测。
+              </p>
+            </div>
+            <div class="timeline-dot"></div>
+          </div>
+
+          <div class="timeline-item fade-in">
+            <div class="timeline-content">
+              <div class="timeline-date">2024年6月</div>
+              <h3 class="timeline-title">公测上线</h3>
+              <p class="timeline-description">
+                平台正式对外开放，支持多种挑战类型，集成完整的API文档和SDK，用户数量突破1000人。
+              </p>
+            </div>
+            <div class="timeline-dot"></div>
+          </div>
+
+          <div class="timeline-item fade-in">
+            <div class="timeline-content">
+              <div class="timeline-date">2024年9月</div>
+              <h3 class="timeline-title">功能升级</h3>
+              <p class="timeline-description">
+                推出AI助手功能，支持自然语言交互，新增工作流自动化，优化用户体验，用户数量达到5000人。
+              </p>
+            </div>
+            <div class="timeline-dot"></div>
+          </div>
+
+          <div class="timeline-item fade-in">
+            <div class="timeline-content">
+              <div class="timeline-date">2024年12月</div>
+              <h3 class="timeline-title">全球推广</h3>
+              <p class="timeline-description">
+                支持多语言界面，建立国际化社区，与全球网络安全教育机构合作，覆盖多个国家和地区。
+              </p>
+            </div>
+            <div class="timeline-dot"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section class="tech-section">
+      <div class="tech-container">
+        <div class="section-header fade-in">
+          <h2 class="section-title">技术栈</h2>
+          <p class="section-subtitle">
+            先进的技术架构，确保平台的高性能和可靠性
+          </p>
+        </div>
+
+        <div class="tech-grid">
+          <div class="tech-card fade-in">
+            <div class="tech-icon cloud">
+              <i class="fas fa-cloud"></i>
+            </div>
+            <h3 class="tech-title">云计算</h3>
+            <p class="tech-description">
+              基于AWS/Google Cloud，提供全球部署和高可用性
+            </p>
+          </div>
+
+          <div class="tech-card fade-in">
+            <div class="tech-icon ai">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3 class="tech-title">人工智能</h3>
+            <p class="tech-description">
+              集成智谱清言、阿里云千问和其他API等先进AI服务
+            </p>
+          </div>
+
+          <div class="tech-card fade-in">
+            <div class="tech-icon frontend">
+              <i class="fas fa-code"></i>
+            </div>
+            <h3 class="tech-title">前端技术</h3>
+            <p class="tech-description">
+              React/Vue.js + Tailwind CSS，响应式设计
+            </p>
+          </div>
+
+          <div class="tech-card fade-in">
+            <div class="tech-icon backend">
+              <i class="fas fa-server"></i>
+            </div>
+            <h3 class="tech-title">后端架构</h3>
+            <p class="tech-description">Node.js/Python微服务，容器化部署</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team-section">
+      <div class="team-container">
+        <div class="section-header fade-in">
+          <h2 class="section-title">核心团队</h2>
+          <p class="section-subtitle">来自全球的优秀人才，共同打造AI教育未来</p>
+        </div>
+
+        <div class="team-grid">
+          <div class="team-card fade-in">
+            <div class="team-avatar zhang">刘付炜</div>
+            <h3 class="team-name">刘付炜</h3>
+            <p class="team-role">创始人 & CEO</p>
+            <p class="team-bio">10年网络安全经验，前Google安全工程师</p>
+          </div>
+
+          <div class="team-card fade-in">
+            <div class="team-avatar li">陈卓圳</div>
+            <h3 class="team-name">陈卓圳</h3>
+            <p class="team-role">CTO</p>
+            <p class="team-bio">AI技术专家，前OpenAI研究员</p>
+          </div>
+
+          <div class="team-card fade-in">
+            <div class="team-avatar wang">何卓毅</div>
+            <h3 class="team-name">何卓毅</h3>
+            <p class="team-role">教育总监</p>
+            <p class="team-bio">网络安全教育专家，前大学教授</p>
+          </div>
+
+          <div class="team-card fade-in">
+            <div class="team-avatar chen">谭笑</div>
+            <h3 class="team-name">谭笑</h3>
+            <p class="team-role">社区经理</p>
+            <p class="team-bio">社区运营专家，CTF比赛组织者</p>
+          </div>
+
+          <div class="team-card fade-in">
+            <div class="team-avatar chen">柔柔</div>
+            <h3 class="team-name">柔柔</h3>
+            <p class="team-role">社区经理</p>
+            <p class="team-bio">社区运营专家，CTF比赛组织者</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+      <div class="contact-container">
+        <div class="section-header fade-in">
+          <h2 class="section-title">联系我们</h2>
+          <p class="section-subtitle">
+            有任何问题或建议？我们很乐意听到您的声音
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info">
+            <div class="contact-item fade-in">
+              <div class="contact-icon email">
+                <i class="fas fa-envelope"></i>
+              </div>
+              <div class="contact-details">
+                <h3>邮箱联系</h3>
+                <p>1158035563@qq.com</p>
+                <p>我们会在24小时内回复</p>
+              </div>
+            </div>
+
+            <div class="contact-item fade-in">
+              <div class="contact-icon discord">
+                <i class="fab fa-discord"></i>
+              </div>
+              <div class="contact-details">
+                <h3>Discord社区</h3>
+                <p>加入我们的Discord服务器</p>
+                <p>实时交流和获取支持</p>
+              </div>
+            </div>
+
+            <div class="contact-item fade-in">
+              <div class="contact-icon github">
+                <i class="fab fa-github"></i>
+              </div>
+              <div class="contact-details">
+                <h3>GitHub</h3>
+                <p>查看开源项目和贡献代码</p>
+                <p>参与项目开发</p>
+              </div>
+            </div>
+
+            <div class="contact-item fade-in">
+              <div class="contact-icon twitter">
+                <i class="fab fa-twitter"></i>
+              </div>
+              <div class="contact-details">
+                <h3>Twitter</h3>
+                <p>关注最新动态和更新</p>
+                <p>获取实时资讯</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form fade-in">
+            <form onsubmit="sendMessage(event)">
+              <div class="form-group">
+                <label class="form-label">姓名</label>
+                <input type="text" id="name" class="form-input" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">邮箱</label>
+                <input type="email" id="email" class="form-input" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">主题</label>
+                <select id="subject" class="form-select">
+                  <option value="general">一般咨询</option>
+                  <option value="support">技术支持</option>
+                  <option value="partnership">合作洽谈</option>
+                  <option value="feedback">意见反馈</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">消息内容</label>
+                <textarea
+                  id="message"
+                  class="form-textarea"
+                  required
+                ></textarea>
+              </div>
+
+              <button type="submit" class="submit-button">
+                <i class="fas fa-paper-plane"></i>
+                发送消息
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html" class="footer-logo">
+              <i ></i>
+              AI Agent CTF
+            </a>
+            <p class="footer-description">
+              智能化的网络安全挑战平台，结合最新AI技术，为网络安全爱好者提供个性化的学习体验和实时的智能辅导。
+            </p>
+          </div>
+          <div class="footer-section">
+            <h4>功能特色</h4>
+            <ul>
+              <li>
+                <a href="#"><i class="fas fa-magic"></i>AI题目生成</a>
+              </li>
+              <li>
+                <a href="#"><i class="fas fa-code"></i>实时代码分析</a>
+              </li>
+              <li>
+                <a href="#"><i class="fas fa-comments"></i>智能对话助手</a>
+              </li>
+              <li>
+                <a href="#"><i class="fas fa-trophy"></i>竞赛排行榜</a>
+              </li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>API服务</h4>
+            <ul>
+              <li>
+                <a href="api-docs.html"><i class="fas fa-brain"></i>智谱清言</a>
+              </li>
+              <li>
+                <a href="api-docs.html"
+                  ><i class="fas fa-comments"></i>阿里云千问</a
+                >
+              </li>
+              <li>
+                <a href="api-docs.html"><i class="fas fa-cogs"></i>其他API</a>
+              </li>
+              <li>
+                <a href="api-docs.html"><i class="fas fa-book"></i>文档</a>
+              </li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>联系我们</h4>
+            <ul>
+              <li>
+                <a href="#"
+                  ><i class="fas fa-envelope"></i>contact@ai-ctf.com</a
+                >
+              </li>
+              <li>
+                <a href="#"><i class="fab fa-github"></i>GitHub</a>
+              </li>
+              <li>
+                <a href="#"><i class="fab fa-twitter"></i>Twitter</a>
+              </li>
+              <li>
+                <a href="#"><i class="fab fa-discord"></i>Discord</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            &copy; 2024 AI Agent CTF Platform. All rights reserved. |
+            让网络安全学习变得智能、有趣、高效
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="main.js"></script>
+    <script>
+      // Apple-style about page
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeAboutPage();
+        updateAuthNav();
+      });
+
+      function initializeAboutPage() {
+        animateCounters();
+        initScrollAnimations();
+        initNavbarScroll();
+      }
+
+      function animateCounters() {
+        fetchStatistics();
+
+        const counters = document.querySelectorAll(".stat-number[data-count]");
+
+        counters.forEach((counter) => {
+          const target = parseInt(counter.getAttribute("data-count"));
+          const duration = 2000;
+          const increment = target / (duration / 16);
+          let current = 0;
+
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              current = target;
+              clearInterval(timer);
+            }
+            counter.textContent = Math.floor(current);
+          }, 16);
+        });
+      }
+
+      function fetchStatistics() {
+        Promise.all([
+          fetch('http://localhost:8080/api/ctf/stats').then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('data/challenges.json').then(r => r.ok ? r.json() : null).catch(() => null)
+        ])
+        .then(([statsData, jsonData]) => {
+          let totalQuestions = 0;
+          let totalUsers = 0;
+
+          if (statsData && statsData.code === 200 && statsData.data) {
+            totalQuestions = statsData.data.totalQuestions || 0;
+            totalUsers = statsData.data.totalUsers || 0;
+          } else if (jsonData && jsonData.challenges) {
+            totalQuestions = jsonData.challenges.length;
+            totalUsers = 0;
+          } else {
+            totalQuestions = 5008;
+            totalUsers = 0;
+          }
+
+          animateCounter('totalChallenges', totalQuestions);
+          animateCounter('activeUsers', totalUsers);
+        })
+        .catch(error => {
+          console.log('无法连接到后端服务，使用默认统计');
+          animateCounter('totalChallenges', 5008);
+          animateCounter('activeUsers', 0);
+        });
+      }
+
+      function animateCounter(elementId, target) {
+        const counter = document.getElementById(elementId);
+        if (!counter) return;
+
+        const duration = 2000;
+        const increment = target / (duration / 16);
+        let current = 0;
+
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          counter.textContent = Math.floor(current);
+        }, 16);
+      }
+
+      function initScrollAnimations() {
+        const observerOptions = {
+          threshold: 0.1,
+          rootMargin: "0px 0px -50px 0px",
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        }, observerOptions);
+
+        document
+          .querySelectorAll(
+            ".fade-in, .scale-in, .slide-in-left, .slide-in-right",
+          )
+          .forEach((el) => {
+            observer.observe(el);
+          });
+      }
+
+      function initNavbarScroll() {
+        const navbar = document.getElementById("navbar");
+
+        window.addEventListener("scroll", function () {
+          if (window.scrollY > 50) {
+            navbar.classList.add("scrolled");
+          } else {
+            navbar.classList.remove("scrolled");
+          }
+        });
+      }
+
+      function scrollToContact() {
+        const contactSection = document.getElementById("contact");
+        const offsetTop = contactSection.offsetTop - 80;
+        window.scrollTo({
+          top: offsetTop,
+          behavior: "smooth",
+        });
+      }
+
+      function sendMessage(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const subject = document.getElementById("subject").value;
+        const message = document.getElementById("message").value;
+
+        if (!name || !email || !message) {
+          showAppleNotification("提交失败", "请填写所有必填字段！", "error");
+          return;
+        }
+
+        const submitButton = event.target.querySelector(
+          'button[type="submit"]',
+        );
+        const originalText = submitButton.innerHTML;
+        submitButton.innerHTML =
+          '<i class="fas fa-spinner fa-spin mr-2"></i>发送中...';
+        submitButton.disabled = true;
+
+        setTimeout(() => {
+          showAppleNotification(
+            "发送成功",
+            "消息发送成功！我们会尽快回复您。",
+            "success",
+          );
+          event.target.reset();
+          submitButton.innerHTML = originalText;
+          submitButton.disabled = false;
+        }, 2000);
+      }
+
+      // Apple-style notification system
+      function showAppleNotification(title, message, type = "success") {
+        const notification = document.createElement("div");
+        notification.className =
+          "fixed top-24 right-6 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm z-50";
+        notification.style.transform = "translateX(100%)";
+        notification.style.opacity = "0";
+
+        const iconClass =
+          type === "success"
+            ? "fa-check"
+            : type === "error"
+              ? "fa-exclamation"
+              : "fa-info";
+        const iconColor =
+          type === "success"
+            ? "text-green-600"
+            : type === "error"
+              ? "text-red-600"
+              : "text-blue-600";
+        const bgColor =
+          type === "success"
+            ? "bg-green-100"
+            : type === "error"
+              ? "bg-red-100"
+              : "bg-blue-100";
+
+        notification.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 ${bgColor} rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas ${iconClass} ${iconColor}"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-gray-800 text-sm">${title}</h4>
+                        <p class="text-gray-600 text-xs mt-1">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+                </div>
+            `;
+
+        document.body.appendChild(notification);
+
+        // Animate in
+        anime({
+          targets: notification,
+          translateX: [100, 0],
+          opacity: [0, 1],
+          duration: 400,
+          easing: "easeOutQuart",
+        });
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+          anime({
+            targets: notification,
+            translateX: [0, 100],
+            opacity: [1, 0],
+            duration: 300,
+            easing: "easeInQuart",
+            complete: () => notification.remove(),
+          });
+        }, 5000);
+      }
+
+      // Initialize page animations
+      setTimeout(() => {
+        document.querySelectorAll(".fade-in, .scale-in").forEach((el) => {
+          el.classList.add("visible");
+        });
+      }, 100);
+
+      function toggleAuthDropdown() {
+        const menu = document.getElementById('authDropdownMenu');
+        menu.classList.toggle('show');
+      }
+
+      document.addEventListener('click', function(event) {
+        const dropdown = document.querySelector('.nav-auth-dropdown');
+        const menu = document.getElementById('authDropdownMenu');
+        if (dropdown && !dropdown.contains(event.target)) {
+          menu.classList.remove('show');
+        }
+      });
+    </script>
+  </body>
+</html>

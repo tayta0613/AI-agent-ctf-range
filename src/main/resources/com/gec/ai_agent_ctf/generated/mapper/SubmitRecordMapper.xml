@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gec.ai_agent_ctf.generated.mapper.SubmitRecordMapper">
+  <resultMap id="BaseResultMap" type="com.gec.ai_agent_ctf.generated.entity.SubmitRecord">
+    <id column="ID" jdbcType="BIGINT" property="id" />
+    <result column="USER_ID" jdbcType="BIGINT" property="userId" />
+    <result column="QUESTION_ID" jdbcType="BIGINT" property="questionId" />
+    <result column="ANSWER" jdbcType="VARCHAR" property="answer" />
+    <result column="CORRECT" jdbcType="BOOLEAN" property="correct" />
+    <result column="SCORE" jdbcType="INTEGER" property="score" />
+    <result column="TIME_SPENT" jdbcType="INTEGER" property="timeSpent" />
+    <result column="SUBMIT_TIME" jdbcType="TIMESTAMP" property="submitTime" />
+  </resultMap>
+  <sql id="Example_Where_Clause">
+    <where>
+      <foreach collection="oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Update_By_Example_Where_Clause">
+    <where>
+      <foreach collection="example.oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Base_Column_List">
+    ID, USER_ID, QUESTION_ID, ANSWER, CORRECT, SCORE, TIME_SPENT, SUBMIT_TIME
+  </sql>
+  <select id="selectByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecordExample" resultMap="BaseResultMap">
+    select
+    <if test="distinct">
+      distinct
+    </if>
+    <include refid="Base_Column_List" />
+    from SUBMIT_RECORD
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+    <if test="orderByClause != null">
+      order by ${orderByClause}
+    </if>
+  </select>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from SUBMIT_RECORD
+    where ID = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from SUBMIT_RECORD
+    where ID = #{id,jdbcType=BIGINT}
+  </delete>
+  <delete id="deleteByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecordExample">
+    delete from SUBMIT_RECORD
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </delete>
+  <insert id="insert" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecord">
+    insert into SUBMIT_RECORD (ID, USER_ID, QUESTION_ID, 
+      ANSWER, CORRECT, SCORE, 
+      TIME_SPENT, SUBMIT_TIME)
+    values (#{id,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{questionId,jdbcType=BIGINT}, 
+      #{answer,jdbcType=VARCHAR}, #{correct,jdbcType=BOOLEAN}, #{score,jdbcType=INTEGER}, 
+      #{timeSpent,jdbcType=INTEGER}, #{submitTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecord">
+    insert into SUBMIT_RECORD
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        ID,
+      </if>
+      <if test="userId != null">
+        USER_ID,
+      </if>
+      <if test="questionId != null">
+        QUESTION_ID,
+      </if>
+      <if test="answer != null">
+        ANSWER,
+      </if>
+      <if test="correct != null">
+        CORRECT,
+      </if>
+      <if test="score != null">
+        SCORE,
+      </if>
+      <if test="timeSpent != null">
+        TIME_SPENT,
+      </if>
+      <if test="submitTime != null">
+        SUBMIT_TIME,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        #{id,jdbcType=BIGINT},
+      </if>
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="questionId != null">
+        #{questionId,jdbcType=BIGINT},
+      </if>
+      <if test="answer != null">
+        #{answer,jdbcType=VARCHAR},
+      </if>
+      <if test="correct != null">
+        #{correct,jdbcType=BOOLEAN},
+      </if>
+      <if test="score != null">
+        #{score,jdbcType=INTEGER},
+      </if>
+      <if test="timeSpent != null">
+        #{timeSpent,jdbcType=INTEGER},
+      </if>
+      <if test="submitTime != null">
+        #{submitTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <select id="countByExample" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecordExample" resultType="java.lang.Long">
+    select count(*) from SUBMIT_RECORD
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </select>
+  <update id="updateByExampleSelective" parameterType="map">
+    update SUBMIT_RECORD
+    <set>
+      <if test="row.id != null">
+        ID = #{row.id,jdbcType=BIGINT},
+      </if>
+      <if test="row.userId != null">
+        USER_ID = #{row.userId,jdbcType=BIGINT},
+      </if>
+      <if test="row.questionId != null">
+        QUESTION_ID = #{row.questionId,jdbcType=BIGINT},
+      </if>
+      <if test="row.answer != null">
+        ANSWER = #{row.answer,jdbcType=VARCHAR},
+      </if>
+      <if test="row.correct != null">
+        CORRECT = #{row.correct,jdbcType=BOOLEAN},
+      </if>
+      <if test="row.score != null">
+        SCORE = #{row.score,jdbcType=INTEGER},
+      </if>
+      <if test="row.timeSpent != null">
+        TIME_SPENT = #{row.timeSpent,jdbcType=INTEGER},
+      </if>
+      <if test="row.submitTime != null">
+        SUBMIT_TIME = #{row.submitTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByExample" parameterType="map">
+    update SUBMIT_RECORD
+    set ID = #{row.id,jdbcType=BIGINT},
+      USER_ID = #{row.userId,jdbcType=BIGINT},
+      QUESTION_ID = #{row.questionId,jdbcType=BIGINT},
+      ANSWER = #{row.answer,jdbcType=VARCHAR},
+      CORRECT = #{row.correct,jdbcType=BOOLEAN},
+      SCORE = #{row.score,jdbcType=INTEGER},
+      TIME_SPENT = #{row.timeSpent,jdbcType=INTEGER},
+      SUBMIT_TIME = #{row.submitTime,jdbcType=TIMESTAMP}
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByPrimaryKeySelective" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecord">
+    update SUBMIT_RECORD
+    <set>
+      <if test="userId != null">
+        USER_ID = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="questionId != null">
+        QUESTION_ID = #{questionId,jdbcType=BIGINT},
+      </if>
+      <if test="answer != null">
+        ANSWER = #{answer,jdbcType=VARCHAR},
+      </if>
+      <if test="correct != null">
+        CORRECT = #{correct,jdbcType=BOOLEAN},
+      </if>
+      <if test="score != null">
+        SCORE = #{score,jdbcType=INTEGER},
+      </if>
+      <if test="timeSpent != null">
+        TIME_SPENT = #{timeSpent,jdbcType=INTEGER},
+      </if>
+      <if test="submitTime != null">
+        SUBMIT_TIME = #{submitTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where ID = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.gec.ai_agent_ctf.generated.entity.SubmitRecord">
+    update SUBMIT_RECORD
+    set USER_ID = #{userId,jdbcType=BIGINT},
+      QUESTION_ID = #{questionId,jdbcType=BIGINT},
+      ANSWER = #{answer,jdbcType=VARCHAR},
+      CORRECT = #{correct,jdbcType=BOOLEAN},
+      SCORE = #{score,jdbcType=INTEGER},
+      TIME_SPENT = #{timeSpent,jdbcType=INTEGER},
+      SUBMIT_TIME = #{submitTime,jdbcType=TIMESTAMP}
+    where ID = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

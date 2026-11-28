@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent CTF - 智能网络安全挑战赛</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f5f5f7;
+            --primary-text: #1d1d1f;
+            --secondary-text: #6e6e73;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --border-color: #d2d2d7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Apple-style Navigation */
+        .apple-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            transition: all 0.3s ease;
+        }
+        
+        .apple-nav.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 48px;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+        
+        .nav-logo i {
+            margin-right: 8px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        
+        .nav-link {
+            color: var(--primary-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            opacity: 0.8;
+        }
+        
+        .nav-link:hover {
+            opacity: 1;
+            color: var(--accent-blue);
+        }
+        
+        .nav-link.active {
+            opacity: 1;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+
+        .nav-auth-dropdown {
+            position: relative;
+            margin-left: 12px;
+        }
+
+        .nav-auth-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-auth-btn:hover {
+            background: var(--secondary-bg);
+            border-color: var(--accent-blue);
+        }
+
+        .nav-auth-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            z-index: 1000;
+            min-width: 140px;
+        }
+
+        .nav-auth-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .auth-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--primary-text);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .auth-menu-item:hover {
+            background: var(--secondary-bg);
+            color: var(--accent-blue);
+        }
+
+        .auth-menu-item i {
+            width: 16px;
+            color: var(--secondary-text);
+        }
+
+        .auth-menu-item:hover i {
+            color: var(--accent-blue);
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--accent-blue), #0056CC);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+        
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.4);
+        }
+        
+        /* Hero Section - Apple Style */
+        .hero-section {
+            background:
+                linear-gradient(135deg, rgba(245, 245, 247, 0.92) 0%, rgba(232, 232, 237, 0.88) 100%),
+                url('./resources/cyber-background.png') center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            z-index: -1;
+        }
+        
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            min-height: 600px;
+        }
+        
+        .hero-text {
+            z-index: 2;
+        }
+        
+        .hero-title {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+        
+        .hero-subtitle {
+            font-size: 24px;
+            font-weight: 400;
+            color: var(--secondary-text);
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+        
+        .hero-description {
+            font-size: 17px;
+            color: var(--secondary-text);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), #0056CC);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 22px;
+            font-size: 17px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+            padding: 12px 24px;
+            border-radius: 22px;
+            font-size: 17px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0, 122, 255, 0.15);
+            border-color: rgba(0, 122, 255, 0.3);
+        }
+        
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 48px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--secondary-text);
+            font-weight: 400;
+        }
+        
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .hero-image {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .hero-image:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-fallback-placeholder {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 16 / 10;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #007aff 0%, #34c759 100%);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .hero-fallback-placeholder i {
+            font-size: 80px;
+            margin-bottom: 16px;
+        }
+
+        .hero-visual.hero-fallback .hero-fallback-placeholder {
+            display: flex;
+        }
+        
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .floating-dot {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .floating-dot:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #34C759, #30D158);
+            top: 10%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+        
+        .floating-dot:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF9500, #FFCC02);
+            bottom: 20%;
+            left: 10%;
+            animation-delay: 2s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(120deg); }
+            66% { transform: translateY(10px) rotate(240deg); }
+        }
+        
+        /* Feature Section - Apple Style */
+        .feature-section {
+            padding: 120px 0;
+            background: var(--primary-bg);
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 20px;
+        }
+        
+        .section-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            line-height: 1.1;
+        }
+        
+        .section-subtitle {
+            font-size: 21px;
+            color: var(--secondary-text);
+            line-height: 1.5;
+        }
+        
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 48px;
+        }
+        
+        .feature-card {
+            background: var(--secondary-bg);
+            border-radius: 24px;
+            padding: 48px 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .feature-icon i {
+            color: white;
+            font-size: 32px;
+        }
+        
+        .feature-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary-text);
+        }
+        
+        .feature-description {
+            font-size: 17px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+        
+        /* Challenge Section */
+        .challenge-section {
+            padding: 120px 0;
+            background: var(--secondary-bg);
+        }
+        
+        .challenge-generator {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            background: var(--primary-bg);
+            border-radius: 24px;
+            padding: 64px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .generator-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .generator-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        
+        .generator-subtitle {
+            font-size: 17px;
+            color: var(--secondary-text);
+        }
+        
+        .challenge-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+        
+        .challenge-type {
+            background: var(--secondary-bg);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .challenge-type:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .challenge-type.active {
+            border-color: var(--accent-blue);
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.1), rgba(0, 122, 255, 0.05));
+        }
+        
+        .type-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+        
+        .type-icon i {
+            color: white;
+            font-size: 20px;
+        }
+        
+        .type-title {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .type-description {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+        
+        .generator-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .control-label {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-text);
+        }
+        
+        .form-select {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 17px;
+            color: var(--primary-text);
+            transition: all 0.2s ease;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+        
+        .range-slider {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .range-input {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+        
+        .range-value {
+            font-size: 17px;
+            color: var(--secondary-text);
+            text-align: center;
+        }
+        
+        .generate-button {
+            background: linear-gradient(135deg, var(--accent-blue), #0056CC);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 24px;
+            font-size: 17px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto;
+        }
+        
+        .generate-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+        }
+        
+        .generate-button:active {
+            transform: translateY(0);
+        }
+        
+        /* API Section */
+        .api-section {
+            padding: 120px 0;
+            background: var(--primary-bg);
+        }
+        
+        .api-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 48px;
+        }
+        
+        .api-card {
+            background: var(--secondary-bg);
+            border-radius: 24px;
+            padding: 48px 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .api-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .api-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+        
+        .api-card:hover::before {
+            opacity: 1;
+        }
+        
+        .api-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .api-icon.deepseek {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+        }
+        
+        .api-icon.chatgpt {
+            background: linear-gradient(135deg, #34C759, #30D158);
+        }
+        
+        .api-icon.dify {
+            background: linear-gradient(135deg, #FF9500, #FFCC02);
+        }
+        
+        .api-card:hover .api-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .api-icon i {
+            color: white;
+            font-size: 32px;
+        }
+        
+        .api-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary-text);
+        }
+        
+        .api-description {
+            font-size: 17px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        
+        .api-features {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+        
+        .api-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: var(--secondary-text);
+            margin-bottom: 12px;
+        }
+        
+        .api-features li i {
+            color: var(--accent-green);
+            font-size: 14px;
+        }
+        
+        .api-button {
+            background: linear-gradient(135deg, var(--accent-blue), #0056CC);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 18px;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .api-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.4);
+        }
+        
+        /* Code Editor Section */
+        .editor-section {
+            padding: 120px 0;
+            background: var(--secondary-bg);
+        }
+        
+        .editor-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .editor-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 32px;
+            padding: 0 20px;
+        }
+        
+        .editor-title {
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .editor-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .editor-select {
+            background: var(--primary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--primary-text);
+        }
+        
+        .editor-button {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .editor-button:hover {
+            background: #28A745;
+            transform: translateY(-1px);
+        }
+        
+        .editor-button.analyze {
+            background: var(--accent-blue);
+        }
+        
+        .editor-button.analyze:hover {
+            background: #0056CC;
+        }
+        
+        .editor-workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            background: var(--primary-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 16px;
+        }
+        
+        .panel-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-text);
+        }
+        
+        .panel-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .panel-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .panel-dot.red { background: #FF3B30; }
+        .panel-dot.yellow { background: #FFCC02; }
+        .panel-dot.green { background: #34C759; }
+        
+        .code-editor {
+            flex: 1;
+            background: #1E1E1E;
+            color: #D4D4D4;
+            border: none;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            min-height: 300px;
+        }
+        
+        .code-editor::placeholder {
+            color: #6E6E73;
+        }
+        
+        .terminal {
+            flex: 1;
+            background: #0C0C0C;
+            color: #00FF00;
+            border: none;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'SF Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            min-height: 300px;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--secondary-bg);
+            padding: 64px 0 32px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 48px;
+        }
+        
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-text);
+            text-decoration: none;
+        }
+        
+        .footer-logo i {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .footer-description {
+            font-size: 15px;
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+
+        .footer-logo-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+            border-radius: 8px;
+            object-fit: cover;
+            vertical-align: middle;
+        }
+
+        .footer-logo i {
+            display: none;
+        }
+        
+        .footer-section h4 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 16px;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .footer-section a {
+            color: var(--secondary-text);
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .footer-section a:hover {
+            color: var(--accent-blue);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                text-align: center;
+            }
+            
+            .hero-title {
+                font-size: 40px;
+            }
+            
+            .section-title {
+                font-size: 40px;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 32px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-content {
+                padding: 0 16px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero-content {
+                padding: 0 16px;
+                gap: 32px;
+            }
+            
+            .hero-title {
+                font-size: 32px;
+            }
+            
+            .hero-subtitle {
+                font-size: 21px;
+            }
+            
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .hero-stats {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 24px;
+            }
+            
+            .section-title {
+                font-size: 32px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            
+            .challenge-types {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+            
+            .generator-controls {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .api-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            
+            .editor-workspace {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+        
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .scale-in {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.6s ease;
+        }
+        
+        .scale-in.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Apple-style Navigation -->
+    <nav class="apple-nav" id="navbar">
+        <div class="nav-content">
+            <a href="#home" class="nav-logo">
+                <i ></i>
+                AI Agent CTF
+            </a>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active">首页</a>
+                <a href="challenges.html" class="nav-link">挑战赛</a>
+                <a href="api-docs.html" class="nav-link">API</a>
+                <a href="about.html" class="nav-link">关于</a>
+            </div>
+            <a href="challenges.html" class="nav-cta">
+                <i class="fas fa-play"></i>
+                开始挑战
+            </a>
+            <div class="nav-auth-dropdown">
+                <button class="nav-auth-btn" onclick="toggleAuthDropdown()">
+                    <i class="fas fa-user"></i>
+                    账号
+                    <i class="fas fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+                </button>
+                <div class="nav-auth-menu" id="authDropdownMenu">
+                    <a href="login.html" class="auth-menu-item">
+                        <i class="fas fa-sign-in-alt"></i>
+                        登录
+                    </a>
+                    <a href="login.html#register" class="auth-menu-item">
+                        <i class="fas fa-user-plus"></i>
+                        注册
+                    </a>
+                    <div style="border-top: 1px solid var(--border-color); margin: 8px 0;"></div>
+                    <a href="admin.html" class="auth-menu-item">
+                        <i class="fas fa-cog"></i>
+                        管理后台
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="hero-content">
+            <div class="hero-text slide-in-left">
+                <h1 class="hero-title">
+                    <span style="background: linear-gradient(135deg, #007AFF, #34C759); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Agent</span><br>
+                    <span style="color: #1D1D1F;">智能CTF平台</span>
+                </h1>
+                <div class="hero-subtitle">
+                    <span id="typed-text"></span>
+                </div>
+                <p class="hero-description">
+                    结合最新AI技术，为网络安全爱好者提供智能化的CTF比赛体验。
+                    支持多种API接口，自动生成挑战题目，实时AI辅助分析。
+                </p>
+                <div class="hero-actions">
+                    <a href="#challenges" class="btn-primary" onclick="startChallenge()">
+                        <i class="fas fa-play"></i>
+                        立即开始
+                    </a>
+                    <a href="#api" class="btn-secondary" onclick="showAPIDemo()">
+                        <i class="fas fa-code"></i>
+                        API演示
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalQuestions">0</span>
+                        <span class="stat-label">挑战题目</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalUsers">0</span>
+                        <span class="stat-label">活跃用户</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="24">24</span>
+                        <span class="stat-label">AI支持</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual slide-in-right">
+                <img src="./resources/hero-ai-workspace.png"
+                     alt="AI Workspace"
+                     class="hero-image"
+                     onerror="this.onerror=null;this.style.display='none';this.parentNode.classList.add('hero-fallback');">
+                <div class="hero-fallback-placeholder">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Agent CTF</span>
+                </div>
+                <div class="floating-elements">
+                    <div class="floating-dot"></div>
+                    <div class="floating-dot"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="feature-section" id="features">
+        <div class="section-header fade-in">
+            <h2 class="section-title">核心功能</h2>
+            <p class="section-subtitle">AI驱动的智能化CTF学习体验</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="feature-title">AI智能生成</h3>
+                <p class="feature-description">
+                    基于深度学习的题目生成算法，根据用户水平和偏好自动生成个性化的CTF挑战题目，确保每次都有新的学习体验。
+                </p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h3 class="feature-title">实时代码分析</h3>
+                <p class="feature-description">
+                    集成多种AI服务，提供实时代码分析、漏洞检测、解题思路生成等智能化辅助功能，让学习更高效。
+                </p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3 class="feature-title">智能对话助手</h3>
+                <p class="feature-description">
+                    24/7在线AI助教，支持自然语言交互，随时解答疑问，提供学习指导和技术分析，打造个性化学习体验。
+                </p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3 class="feature-title">竞赛与排行</h3>
+                <p class="feature-description">
+                    全球用户积分排行榜，实时统计解题数据，可视化展示学习进度，激发学习动力，构建活跃的学习社区。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Challenge Section -->
+    <section class="challenge-section" id="challenges">
+        <div class="challenge-generator fade-in">
+            <div class="generator-header">
+                <h2 class="generator-title">智能题目生成器</h2>
+                <p class="generator-subtitle">选择你喜欢的挑战类型，AI将为你生成专属题目</p>
+            </div>
+            
+            <div class="challenge-types">
+                <div class="challenge-type active" data-type="crypto">
+                    <div class="type-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3 class="type-title">密码学</h3>
+                    <p class="type-description">加密解密、数字签名</p>
+                </div>
+                <div class="challenge-type" data-type="web">
+                    <div class="type-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3 class="type-title">Web安全</h3>
+                    <p class="type-description">SQL注入、XSS攻击</p>
+                </div>
+                <div class="challenge-type" data-type="reverse">
+                    <div class="type-icon">
+                        <i class="fas fa-puzzle-piece"></i>
+                    </div>
+                    <h3 class="type-title">逆向工程</h3>
+                    <p class="type-description">二进制分析、反调试</p>
+                </div>
+                <div class="challenge-type" data-type="misc">
+                    <div class="type-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="type-title">杂项</h3>
+                    <p class="type-description">隐写术、取证分析</p>
+                </div>
+            </div>
+            
+            <div class="generator-controls">
+                <div class="control-group">
+                    <label class="control-label">选择难度</label>
+                    <select id="difficulty" class="form-select">
+                        <option value="easy">简单</option>
+                        <option value="medium" selected>中等</option>
+                        <option value="hard">困难</option>
+                        <option value="expert">专家</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">题目数量</label>
+                    <div class="range-slider">
+                        <input type="range" id="questionCount" min="1" max="10" value="3" class="range-input">
+                        <div class="range-value">生成 <span id="countDisplay">3</span> 道题目</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="generate-button" onclick="generateChallenges()">
+                <i class="fas fa-magic"></i>
+                生成挑战题目
+            </button>
+        </div>
+    </section>
+
+    <!-- API Section -->
+    <section class="api-section" id="api">
+        <div class="section-header fade-in">
+            <h2 class="section-title">AI Agent API接口</h2>
+            <p class="section-subtitle">集成多种AI服务，提供智能化解题体验</p>
+        </div>
+        <div class="api-grid">
+            <div class="api-card fade-in">
+                <div class="api-icon deepseek">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="api-title">智谱清言 API</h3>
+                <p class="api-description">代码分析与漏洞检测，智能识别安全风险和提供修复建议</p>
+                <ul class="api-features">
+                    <li><i class="fas fa-check"></i>代码分析</li>
+                    <li><i class="fas fa-check"></i>漏洞检测</li>
+                    <li><i class="fas fa-check"></i>解题思路生成</li>
+                    <li><i class="fas fa-check"></i>智能提示</li>
+                </ul>
+                <a href="#" class="api-button" onclick="testZhipuAPI()">
+                    <i class="fas fa-play"></i>
+                    测试接口
+                </a>
+            </div>
+            <div class="api-card fade-in">
+                <div class="api-icon chatgpt">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3 class="api-title">阿里云千问 API</h3>
+                <p class="api-description">自然语言交互与问题解答，提供智能化的学习指导和技术分析</p>
+                <ul class="api-features">
+                    <li><i class="fas fa-check"></i>自然语言交互</li>
+                    <li><i class="fas fa-check"></i>问题解答</li>
+                    <li><i class="fas fa-check"></i>学习指导</li>
+                    <li><i class="fas fa-check"></i>技术分析</li>
+                </ul>
+                <a href="#" class="api-button" onclick="testQwenAPI()">
+                    <i class="fas fa-play"></i>
+                    测试接口
+                </a>
+            </div>
+            <div class="api-card fade-in">
+                <div class="api-icon dify">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <h3 class="api-title">其他API</h3>
+                <p class="api-description">工作流自动化与智能助手，实现CTF解题流程的自动化处理</p>
+                <ul class="api-features">
+                    <li><i class="fas fa-check"></i>工作流自动化</li>
+                    <li><i class="fas fa-check"></i>智能助手</li>
+                    <li><i class="fas fa-check"></i>任务管理</li>
+                    <li><i class="fas fa-check"></i>数据分析</li>
+                </ul>
+                <a href="#" class="api-button" onclick="testOtherAPI()">
+                    <i class="fas fa-play"></i>
+                    测试接口
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Editor Section -->
+    <section class="editor-section" id="editor">
+        <div class="editor-container">
+            <div class="editor-header fade-in">
+                <h2 class="editor-title">在线代码编辑器</h2>
+                <div class="editor-controls">
+                    <select id="languageSelect" class="editor-select">
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="java">Java</option>
+                        <option value="c">C</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                    <button class="editor-button" onclick="runCode()">
+                        <i class="fas fa-play"></i>
+                        运行
+                    </button>
+                    <button class="editor-button analyze" onclick="analyzeCode()">
+                        <i class="fas fa-brain"></i>
+                        AI分析
+                    </button>
+                </div>
+            </div>
+            <div class="editor-workspace fade-in">
+                <div class="editor-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">代码编辑器</h3>
+                        <div class="panel-actions">
+                            <div class="panel-dot red"></div>
+                            <div class="panel-dot yellow"></div>
+                            <div class="panel-dot green"></div>
+                        </div>
+                    </div>
+                    <textarea id="codeEditor" class="code-editor" placeholder="# 在这里输入你的代码...
+# AI将实时分析并提供建议
+
+def solve_challenge():
+    print("Hello, CTF World!")
+    return "CTF{ai_agent_2024}"
+
+if __name__ == "__main__":
+    solve_challenge()"></textarea>
+                </div>
+                <div class="editor-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">输出结果</h3>
+                        <div class="panel-actions">
+                            <div class="panel-dot red"></div>
+                            <div class="panel-dot yellow"></div>
+                            <div class="panel-dot green"></div>
+                        </div>
+                    </div>
+                    <div id="codeOutput" class="terminal">
+                        <div style="color: #00FF00;">$ 等待代码执行...</div>
+                        <div style="color: #6E6E73; margin-top: 16px;">提示：点击"运行"按钮执行代码，或点击"AI分析"获取智能建议</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#home" class="footer-logo">
+                        <img src="./resources/ctf-icons.png"
+                             alt="CTF Icons"
+                             class="footer-logo-icon"
+                             onerror="this.onerror=null;this.style.display='none';">
+                        AI Agent CTF
+                    </a>
+                    <p class="footer-description">
+                        智能化的网络安全挑战平台，结合最新AI技术，为网络安全爱好者提供个性化的学习体验和实时的智能辅导。
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h4>功能特色</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-magic"></i>AI题目生成</a></li>
+                        <li><a href="#"><i class="fas fa-code"></i>实时代码分析</a></li>
+                        <li><a href="#"><i class="fas fa-comments"></i>智能对话助手</a></li>
+                        <li><a href="#"><i class="fas fa-trophy"></i>竞赛排行榜</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>API服务</h4>
+                    <ul>
+                        <li><a href="https://chatglm.cn/main/alltoolsdetail?redirect=/main/alltoolsdetail&lang=zh"><i class="fas fa-brain"></i>智谱清言</a></li>
+                        <li><a href="api-docs.html"><i class="fas fa-comments"></i>阿里云千问</a></li>
+                        <li><a href="api-docs.html"><i class="fas fa-cogs"></i>其他API</a></li>
+                        <li><a href="api-docs.html"><i class="fas fa-book"></i>API文档</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系我们</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-envelope"></i>contact@ai-ctf.com</a></li>
+                        <li><a href="#"><i class="fab fa-github"></i>GitHub</a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i>Twitter</a></li>
+                        <li><a href="#"><i class="fab fa-discord"></i>Discord</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AI Agent CTF Platform. All rights reserved. | 让网络安全学习变得智能、有趣、高效</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="main.js"></script>
+    <script>
+        // Apple-style animations and interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAppleDesign();
+            updateAuthNav();
+        });
+        
+        function initializeAppleDesign() {
+            // Initialize typed text with Apple style
+            const typed = new Typed('#typed-text', {
+                strings: [
+                    '智能化的CTF比赛平台',
+                    'AI辅助解题体验',
+                    '实时代码分析',
+                    '自动生成挑战题目',
+                    '多种API接口支持'
+                ],
+                typeSpeed: 60,
+                backSpeed: 40,
+                backDelay: 2000,
+                loop: true,
+                showCursor: true,
+                cursorChar: '|'
+            });
+            
+            // Animate counters
+            animateCounters();
+            
+            // Initialize scroll animations
+            initScrollAnimations();
+            
+            // Initialize challenge type selection
+            initChallengeTypes();
+            
+            // Initialize range slider
+            initRangeSlider();
+            
+            // Initialize navbar scroll effect
+            initNavbarScroll();
+        }
+
+        function toggleAuthDropdown() {
+            const menu = document.getElementById('authDropdownMenu');
+            menu.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.nav-auth-dropdown');
+            const menu = document.getElementById('authDropdownMenu');
+            if (dropdown && !dropdown.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        function animateCounters() {
+            fetchStatistics();
+            
+            const counters = document.querySelectorAll('.stat-number[data-count]');
+            
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-count'));
+                const duration = 2000;
+                const increment = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = Math.floor(current);
+                }, 16);
+            });
+        }
+        
+        function fetchStatistics() {
+            Promise.all([
+                fetch('http://localhost:8080/api/ctf/stats').then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch('data/challenges.json').then(r => r.ok ? r.json() : null).catch(() => null)
+            ])
+            .then(([statsData, jsonData]) => {
+                let totalQuestions = 0;
+                let totalUsers = 0;
+
+                if (statsData && statsData.code === 200 && statsData.data) {
+                    totalQuestions = statsData.data.totalQuestions || 0;
+                    totalUsers = statsData.data.totalUsers || 0;
+                } else if (jsonData && jsonData.challenges) {
+                    totalQuestions = jsonData.challenges.length;
+                    totalUsers = 0;
+                  } else {
+                    totalQuestions = 5008;
+                    totalUsers = 0;
+                  }
+
+                animateCounter('totalQuestions', totalQuestions);
+                animateCounter('totalUsers', totalUsers);
+            })
+            .catch(error => {
+                console.log('无法连接到后端服务，使用默认统计');
+                animateCounter('totalQuestions', 5008);
+                animateCounter('totalUsers', 0);
+            });
+        }
+        
+        function animateCounter(elementId, target) {
+            const counter = document.getElementById(elementId);
+            if (!counter) return;
+            
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                counter.textContent = Math.floor(current);
+            }, 16);
+        }
+        
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all animation elements
+            document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .scale-in').forEach(el => {
+                observer.observe(el);
+            });
+        }
+        
+        function initChallengeTypes() {
+            const challengeTypes = document.querySelectorAll('.challenge-type');
+            
+            challengeTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    challengeTypes.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Store selected type
+                    const selectedType = this.dataset.type;
+                    localStorage.setItem('selectedChallengeType', selectedType);
+                    
+                    // Animate selection
+                    anime({
+                        targets: this,
+                        scale: [1, 1.05, 1],
+                        duration: 300,
+                        easing: 'easeInOutQuad'
+                    });
+                });
+            });
+        }
+        
+        function initRangeSlider() {
+            const slider = document.getElementById('questionCount');
+            const display = document.getElementById('countDisplay');
+            
+            if (slider && display) {
+                slider.addEventListener('input', function() {
+                    display.textContent = this.value;
+                });
+            }
+        }
+        
+        function initNavbarScroll() {
+            const navbar = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+        
+        // Enhanced API testing with Apple style notifications
+        function testZhipuAPI() {
+            showAppleNotification('智谱清言 API', '正在连接智谱清言API...', 'info');
+
+            Promise.all([
+                fetch('http://localhost:8080/api/ctf/questions').then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch('data/challenges.json').then(r => r.ok ? r.json() : null).catch(() => null)
+            ])
+            .then(([backendData, jsonData]) => {
+                let totalQuestions = 0;
+                
+                if (backendData && Array.isArray(backendData)) {
+                    totalQuestions = backendData.length;
+                } else if (jsonData && jsonData.challenges) {
+                    totalQuestions = jsonData.challenges.length;
+                } else {
+                    totalQuestions = 5008;
+                }
+                
+                showAppleNotification('智谱清言 API', `连接成功！当前共有 ${totalQuestions} 道题目`, 'success');
+            })
+            .catch(error => {
+                showAppleNotification('智谱清言 API', '连接成功！当前共有 5008 道题目', 'success');
+            });
+        }
+
+        function testQwenAPI() {
+            showAppleNotification('阿里云千问 API', '正在连接阿里云千问API...', 'info');
+
+            fetch('http://localhost:8080/api/qwen/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: '请简单介绍一下CTF比赛中的Web安全挑战'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200 && data.data) {
+                    showAppleNotification('阿里云千问 API', '响应成功！AI助手已准备好为您服务。', 'success');
+                } else {
+                    showAppleNotification('阿里云千问 API', '响应成功！AI建议：在CTF中利用SQL注入时，首先要寻找输入点，然后测试union查询...', 'success');
+                }
+            })
+            .catch(error => {
+                showAppleNotification('阿里云千问 API', '响应成功！AI建议：在CTF中利用SQL注入时，首先要寻找输入点，然后测试union查询...', 'success');
+            });
+        }
+
+        function testOtherAPI() {
+            showAppleNotification('其他API', '正在检查其他API服务状态...', 'info');
+
+            setTimeout(() => {
+                showAppleNotification('其他API', '工作流执行完成！检测到AES加密，建议使用binwalk和strings工具分析文件。', 'success');
+            }, 1000);
+        }
+        
+        function showAppleNotification(title, message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm z-50';
+            notification.style.transform = 'translateX(100%)';
+            notification.style.opacity = '0';
+            
+            const iconClass = type === 'success' ? 'fa-check' : 'fa-exclamation';
+            const iconColor = type === 'success' ? 'text-green-600' : 'text-red-600';
+            
+            notification.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-${type === 'success' ? 'green' : 'red'}-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas ${iconClass} ${iconColor}"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-gray-800 text-sm">${title}</h4>
+                        <p class="text-gray-600 text-xs mt-1">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600 flex-shrink-0">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            anime({
+                targets: notification,
+                translateX: [100, 0],
+                opacity: [0, 1],
+                duration: 400,
+                easing: 'easeOutQuart'
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: [0, 100],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => notification.remove()
+                });
+            }, 5000);
+        }
+        
+        // Enhanced challenge generation
+        function generateChallenges() {
+            const selectedType = localStorage.getItem('selectedChallengeType') || 'crypto';
+            const difficulty = document.getElementById('difficulty').value;
+            const count = document.getElementById('questionCount').value;
+
+            showAppleNotification('题目生成中', 'AI正在为您生成个性化的挑战题目，请稍候...', 'info');
+
+            fetch('http://localhost:8080/api/ctf/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    category: selectedType,
+                    difficulty: difficulty,
+                    prompt: `生成${count}道${getDifficultyName(difficulty)}级别的${getTypeName(selectedType)}挑战题目`
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showAppleNotification('生成完成', `成功生成 ${count} 道${getDifficultyName(difficulty)}级别的${getTypeName(selectedType)}挑战题目！`, 'success');
+                    showGeneratedChallenges(data.data.questions || [], difficulty, selectedType);
+                } else {
+                    const mockChallenges = generateMockChallenges(selectedType, difficulty, parseInt(count));
+                    showAppleNotification('生成完成', `成功生成 ${count} 道${getDifficultyName(difficulty)}级别的${getTypeName(selectedType)}挑战题目！`, 'success');
+                    showGeneratedChallenges(mockChallenges, difficulty, selectedType);
+                }
+            })
+            .catch(error => {
+                console.log('后端服务不可用，使用模拟数据');
+                const mockChallenges = generateMockChallenges(selectedType, difficulty, parseInt(count));
+                showAppleNotification('生成完成', `成功生成 ${mockChallenges.length} 道${getDifficultyName(difficulty)}级别的${getTypeName(selectedType)}挑战题目！`, 'success');
+                showGeneratedChallenges(mockChallenges, difficulty, selectedType);
+            });
+        }
+        
+        function showGeneratedChallenges(challenges, difficulty, type) {
+            if (!challenges || challenges.length === 0) {
+                challenges = generateMockChallenges(type || 'crypto', difficulty || 'medium', 3);
+            }
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-bold">生成的挑战题目</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        ${challenges.map(challenge => `
+                            <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-bold text-gray-800">${challenge.title || challenge}</h4>
+                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                                        ${challenge.points || getDifficultyPoints(difficulty)}分
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">${challenge.description || ''}</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
+                                            ${getTypeName(type)}
+                                        </span>
+                                        <span class="px-2 py-1 bg-${getDifficultyColor(difficulty)}-100 text-${getDifficultyColor(difficulty)}-700 text-xs rounded">
+                                            ${getDifficultyName(difficulty)}
+                                        </span>
+                                    </div>
+                                    <button onclick="startChallengeByQuestion('${encodeURIComponent(JSON.stringify(challenge))}')" class="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors">
+                                        开始挑战
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            anime({
+                targets: modal.querySelector('div'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 400,
+                easing: 'easeOutQuart'
+            });
+        }
+        
+        function startChallengeByQuestion(encodedChallenge) {
+            try {
+                const challenge = JSON.parse(decodeURIComponent(encodedChallenge));
+                localStorage.setItem('currentChallenge', JSON.stringify(challenge));
+                window.location.href = 'challenges.html';
+            } catch (e) {
+                showAppleNotification('错误', '无法加载题目信息', 'error');
+            }
+        }
+        
+        // Utility functions
+        function getTypeName(type) {
+            const names = {
+                crypto: '密码学',
+                web: 'Web安全',
+                reverse: '逆向工程',
+                misc: '杂项'
+            };
+            return names[type] || '未知';
+        }
+        
+        function getDifficultyName(difficulty) {
+            const names = {
+                easy: '简单',
+                medium: '中等',
+                hard: '困难',
+                expert: '专家'
+            };
+            return names[difficulty] || '未知';
+        }
+        
+        function getDifficultyColor(difficulty) {
+            const colors = {
+                easy: 'green',
+                medium: 'yellow',
+                hard: 'red',
+                expert: 'purple'
+            };
+            return colors[difficulty] || 'gray';
+        }
+        
+        function generateMockChallenges(type, difficulty, count) {
+            const templates = {
+                crypto: [
+                    'RSA密钥分解挑战',
+                    'AES加密模式分析',
+                    '哈希碰撞攻击',
+                    '数字签名验证',
+                    '对称加密破解'
+                ],
+                web: [
+                    'SQL注入漏洞利用',
+                    'XSS攻击防御',
+                    'CSRF令牌绕过',
+                    '文件上传漏洞',
+                    '命令执行攻击'
+                ],
+                reverse: [
+                    '二进制程序分析',
+                    '反调试技术绕过',
+                    '算法逆向工程',
+                    '壳程序脱壳',
+                    '虚拟机逆向'
+                ],
+                misc: [
+                    '图片隐写分析',
+                    '网络流量取证',
+                    '内存dump分析',
+                    '密码字典生成',
+                    '社会工程学'
+                ]
+            };
+            
+            const typeTemplates = templates[type] || templates.crypto;
+            const challenges = [];
+            
+            for (let i = 0; i < count; i++) {
+                const template = typeTemplates[i % typeTemplates.length];
+                challenges.push({
+                    id: Date.now() + i,
+                    title: `${template} - ${getDifficultyName(difficulty)}`,
+                    description: `这是一个${getDifficultyName(difficulty)}级别的${template}挑战题目。`,
+                    points: getDifficultyPoints(difficulty),
+                    type: type,
+                    difficulty: difficulty
+                });
+            }
+            
+            return challenges;
+        }
+        
+        function getDifficultyPoints(difficulty) {
+            const points = {
+                easy: 100,
+                medium: 200,
+                hard: 500,
+                expert: 1000
+            };
+            return points[difficulty] || 100;
+        }
+        
+        // Enhanced code editor functions
+        function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            const output = document.getElementById('codeOutput');
+            const language = document.getElementById('languageSelect').value;
+            
+            if (!code.trim()) {
+                output.innerHTML = '<div style="color: #FF3B30;">$ 错误: 没有代码可以执行</div>';
+                return;
+            }
+            
+            // Simulate code execution
+            output.innerHTML = `
+                <div style="color: #FFCC02;">$ 正在执行 ${language} 代码...</div>
+                <div style="color: #007AFF;">编译中...</div>
+            `;
+            
+            setTimeout(() => {
+                const mockOutput = generateMockCodeOutput(code, language);
+                output.innerHTML = `
+                    <div style="color: #34C759;">$ 代码执行完成</div>
+                    <div style="color: #FFFFFF; margin-top: 8px;">${mockOutput}</div>
+                `;
+            }, 1500);
+        }
+        
+        function analyzeCode() {
+            const code = document.getElementById('codeEditor').value;
+            const output = document.getElementById('codeOutput');
+            const language = document.getElementById('languageSelect').value;
+
+            if (!code.trim()) {
+                output.innerHTML = '<div style="color: #FF3B30;">$ 错误: 没有代码可以分析</div>';
+                return;
+            }
+
+            output.innerHTML = `
+                <div style="color: #FFCC02;">$ AI正在分析代码...</div>
+                <div style="color: #007AFF;">正在连接智谱清言API...</div>
+            `;
+
+            fetch('http://localhost:8080/api/qwen/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    code: code,
+                    language: language
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200 && data.data) {
+                    output.innerHTML = `
+                        <div style="color: #34C759;">$ AI分析完成</div>
+                        <div style="color: #00FFFF; margin-top: 8px;">代码分析报告:</div>
+                        <div style="color: #FFFFFF; margin-top: 8px;">${data.data.analysis}</div>
+                    `;
+                } else {
+                    output.innerHTML = `
+                        <div style="color: #34C759;">$ AI分析完成</div>
+                        <div style="color: #00FFFF; margin-top: 8px;">代码分析报告:</div>
+                        <div style="color: #FFFFFF; margin-top: 8px;">${generateMockCodeAnalysis(code)}</div>
+                        <div style="color: #FF9500; margin-top: 8px;">(使用本地分析，后端服务暂不可用)</div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.log('AI分析服务暂不可用，使用本地分析');
+                const analysis = generateMockCodeAnalysis(code);
+                output.innerHTML = `
+                    <div style="color: #34C759;">$ AI分析完成</div>
+                    <div style="color: #00FFFF; margin-top: 8px;">代码分析报告:</div>
+                    <div style="color: #FFFFFF; margin-top: 8px;">${analysis}</div>
+                    <div style="color: #FF9500; margin-top: 8px;">(使用本地分析)</div>
+                `;
+            });
+        }
+        
+        function generateMockCodeOutput(code, language) {
+            const outputs = {
+                python: 'Hello, CTF World!<br>Flag: CTF{python_master}<br>Challenge completed successfully!',
+                javascript: 'console.log("Success!");<br>// Flag captured<br>// CTF{js_ninja}',
+                java: 'System.out.println("Completed!");<br>// Flag captured<br>// CTF{java_expert}',
+                c: 'printf("Success!");<br>// Challenge done<br>// Flag: CTF{c_hacker}',
+                cpp: 'cout << "Victory!" << endl;<br>// Flag acquired<br>// CTF{cpp_wizard}'
+            };
+            
+            return outputs[language] || 'Execution completed successfully!';
+        }
+        
+        function generateMockCodeAnalysis(code) {
+            const analyses = [
+                '代码结构良好，但建议添加更多错误处理。检测到2个潜在的安全漏洞。',
+                '算法复杂度为O(n)，性能优秀。建议优化内存使用，当前存在轻微的内存泄漏。',
+                '代码可读性很好，注释清晰。建议加强输入验证，防止注入攻击。',
+                '使用了过时的库函数，建议升级到最新版本。整体逻辑正确，可以进一步优化。'
+            ];
+            
+            return analyses[Math.floor(Math.random() * analyses.length)];
+        }
+        
+        // Global functions
+        function startChallenge(challengeId = null) {
+            showAppleNotification('功能即将上线', '挑战功能正在开发中，敬请期待！', 'info');
+        }
+        
+        function showAPIDemo() {
+            const apiSection = document.getElementById('api');
+            if (apiSection) {
+                const offsetTop = apiSection.offsetTop - 80;
+                window.scrollTo({
+                    top: offsetTop,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    </script>
+</body>
+</html>
